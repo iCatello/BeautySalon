@@ -1,0 +1,15 @@
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\bin\Debug\net8.0\BeautySalon.Application.deps.json
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\bin\Debug\net8.0\BeautySalon.Application.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\bin\Debug\net8.0\BeautySalon.Application.pdb
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\bin\Debug\net8.0\BeautySalon.Domain.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\bin\Debug\net8.0\BeautySalon.Domain.pdb
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.csproj.AssemblyReference.cache
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.AssemblyInfoInputs.cache
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.AssemblyInfo.cs
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.csproj.CoreCompileInputs.cache
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySa.06C2169E.Up2Date
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\refint\BeautySalon.Application.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.pdb
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\ref\BeautySalon.Application.dll

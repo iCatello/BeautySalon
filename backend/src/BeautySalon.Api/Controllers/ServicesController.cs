@@ -1,0 +1,243 @@
+﻿namespace BeautySalon.Api.Controllers;
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using BeautySalon.Api.DTOs;
+using BeautySalon.Application.Common.Interfaces;
+using BeautySalon.Domain.Entities;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ServicesController : ControllerBase
+{
+    private readonly ISalonDbContext _context;
+
+    public ServicesController(ISalonDbContext context)
+    {
+        _context = context;
+    }
+
+    // GET: api/services?salonId={guid}
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<ServiceResponse>>> GetAll([FromQuery] Guid? salonId, CancellationToken ct)
+    {
+        var query = _context.Services.AsNoTracking();
+
+        if (salonId.HasValue)
+        {
+            query = query.Where(s => s.SalonId == salonId.Value);
+        }
+
+        var services = await query
+            .OrderBy(s => s.Name)
+            .Select(s => new ServiceResponse(
+                s.Id,
+                s.SalonId,
+                s.Name,
+                s.Description,
+                s.DefaultPrice,
+                s.DefaultDurationMinutes,
+                s.ProcessingTimeMinutes,
+                s.BufferTimeMinutes
+            ))
+            .ToListAsync(ct);
+
+        return Ok(services);
+    }
+
+    // GET: api/services/{id}
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ServiceResponse>> GetById(Guid id, CancellationToken ct)
+    {
+        var service = await _context.Services
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
+
+        if (service is null)
+            return NotFound($"Servizio con ID {id} non trovato.");
+
+        return Ok(new ServiceResponse(
+            service.Id,
+            service.SalonId,
+            service.Name,
+            service.Description,
+            service.DefaultPrice,
+            service.DefaultDurationMinutes,
+            service.ProcessingTimeMinutes,
+            service.BufferTimeMinutes
+        ));
+    }
+
+    // POST: api/services
+    [HttpPost]
+    public async Task<ActionResult<ServiceResponse>> Create(CreateServiceRequest request, CancellationToken ct)
+    {
+        var salonExists = await _context.Salons.AnyAsync(s => s.Id == request.SalonId, ct);
+        if (!salonExists)
+            return BadRequest("Il salone specificato non esiste.");
+
+        if (request.DefaultPrice < 0)
+            return BadRequest("Il prezzo non può essere negativo.");
+
+        if (request.DefaultDurationMinutes <= 0)
+            return BadRequest("La durata del servizio deve essere maggiore di zero.");
+
+        var service = new Service
+        {
+            SalonId = request.SalonId,
+            Name = request.Name,
+            Description = request.Description,
+            DefaultPrice = request.DefaultPrice,
+            DefaultDurationMinutes = request.DefaultDurationMinutes,
+            ProcessingTimeMinutes = request.ProcessingTimeMinutes,
+            BufferTimeMinutes = request.BufferTimeMinutes
+        };
+
+        _context.Services.Add(service);
+        await _context.SaveChangesAsync(ct);
+
+        var response = new ServiceResponse(
+            service.Id,
+            service.SalonId,
+            service.Name,
+            service.Description,
+            service.DefaultPrice,
+            service.DefaultDurationMinutes,
+            service.ProcessingTimeMinutes,
+            service.BufferTimeMinutes
+        );
+
+        return CreatedAtAction(nameof(GetById), new { id = service.Id }, response);
+    }
+
+    // PUT: api/services/{id}
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, UpdateServiceRequest request, CancellationToken ct)
+    {
+        var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
+        if (service is null)
+            return NotFound($"Servizio con ID {id} non trovato.");
+
+        if (request.DefaultPrice < 0 || request.DefaultDurationMinutes <= 0)
+            return BadRequest("Valori di prezzo o durata non validi.");
+
+        service.Name = request.Name;
+        service.Description = request.Description;
+        service.DefaultPrice = request.DefaultPrice;
+        service.DefaultDurationMinutes = request.DefaultDurationMinutes;
+        service.ProcessingTimeMinutes = request.ProcessingTimeMinutes;
+        service.BufferTimeMinutes = request.BufferTimeMinutes;
+
+        await _context.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
+    // DELETE: api/services/{id}
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
+        if (service is null)
+            return NotFound($"Servizio con ID {id} non trovato.");
+
+        // Verifica che non sia usato in appuntamenti attivi
+        var hasActiveAppointments = await _context.AppointmentItems
+            .AnyAsync(ai => ai.ServiceId == id && ai.Appointment.Status != Domain.Common.Enums.AppointmentStatus.Cancelled, ct);
+
+        if (hasActiveAppointments)
+            return Conflict("Impossibile eliminare il servizio: esistono prenotazioni attive associate.");
+
+        _context.Services.Remove(service);
+        await _context.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
+    // POST: api/services/{id}/operators (Assegna o aggiorna operatore per questo servizio)
+    [HttpPost("{id:guid}/operators")]
+    public async Task<ActionResult<OperatorServiceResponse>> AssignOperator(Guid id, AssignOperatorServiceRequest request, CancellationToken ct)
+    {
+        var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
+        if (service is null)
+            return NotFound($"Servizio con ID {id} non trovato.");
+
+        var op = await _context.Operators.FirstOrDefaultAsync(o => o.Id == request.OperatorId, ct);
+        if (op is null)
+            return NotFound($"Operatore con ID {request.OperatorId} non trovato.");
+
+        if (op.SalonId != service.SalonId)
+            return BadRequest("L'operatore e il servizio devono appartenere allo stesso salone.");
+
+        var link = await _context.OperatorServices
+            .FirstOrDefaultAsync(os => os.ServiceId == id && os.OperatorId == request.OperatorId, ct);
+
+        if (link is null)
+        {
+            link = new OperatorService
+            {
+                ServiceId = id,
+                OperatorId = request.OperatorId,
+                CustomDurationMinutes = request.CustomDurationMinutes,
+                CustomPrice = request.CustomPrice
+            };
+            _context.OperatorServices.Add(link);
+        }
+        else
+        {
+            link.CustomDurationMinutes = request.CustomDurationMinutes;
+            link.CustomPrice = request.CustomPrice;
+        }
+
+        await _context.SaveChangesAsync(ct);
+
+        return Ok(new OperatorServiceResponse(
+            op.Id,
+            $"{op.FirstName} {op.LastName}",
+            service.Id,
+            service.Name,
+            link.CustomDurationMinutes ?? service.DefaultDurationMinutes,
+            link.CustomPrice ?? service.DefaultPrice,
+            link.CustomDurationMinutes.HasValue || link.CustomPrice.HasValue
+        ));
+    }
+
+    // GET: api/services/{id}/operators (Elenco operatori abilitati a erogare questo servizio)
+    [HttpGet("{id:guid}/operators")]
+    public async Task<ActionResult<IEnumerable<OperatorServiceResponse>>> GetOperatorsByService(Guid id, CancellationToken ct)
+    {
+        var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
+        if (service is null)
+            return NotFound($"Servizio con ID {id} non trovato.");
+
+        var list = await _context.OperatorServices
+            .AsNoTracking()
+            .Where(os => os.ServiceId == id)
+            .Include(os => os.Operator)
+            .Select(os => new OperatorServiceResponse(
+                os.Operator.Id,
+                $"{os.Operator.FirstName} {os.Operator.LastName}",
+                service.Id,
+                service.Name,
+                os.CustomDurationMinutes ?? service.DefaultDurationMinutes,
+                os.CustomPrice ?? service.DefaultPrice,
+                os.CustomDurationMinutes.HasValue || os.CustomPrice.HasValue
+            ))
+            .ToListAsync(ct);
+
+        return Ok(list);
+    }
+
+    // DELETE: api/services/{id}/operators/{operatorId} (Rimuove abilitazione operatore al servizio)
+    [HttpDelete("{id:guid}/operators/{operatorId:guid}")]
+    public async Task<IActionResult> RemoveOperator(Guid id, Guid operatorId, CancellationToken ct)
+    {
+        var link = await _context.OperatorServices
+            .FirstOrDefaultAsync(os => os.ServiceId == id && os.OperatorId == operatorId, ct);
+
+        if (link is null)
+            return NotFound("Associazione operatore-servizio non trovata.");
+
+        _context.OperatorServices.Remove(link);
+        await _context.SaveChangesAsync(ct);
+        return NoContent();
+    }
+}
