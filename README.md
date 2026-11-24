@@ -127,17 +127,18 @@ L'applicazione web sarà accessibile all'indirizzo [http://localhost:3000](http:
 
 ---
 
-### 4. Docker / Podman
+### 4. Docker / Podman & Script Automatici
 
-È disponibile un `Dockerfile` multi-stage ottimizzato e rootless all'interno della cartella `backend/`:
+Nella cartella `beauty_salon_scripts/` trovi 3 script `.bat` pronti all'uso per gestire l'intero stack con Podman (o Docker):
 
+1. **`beauty_salon_scripts\1_start_podman_compose.bat`**: Avvia l'infrastruttura completa in background (`podman compose up -d`) con Postgres, Backend (.NET 8 su porta `8085`) e Frontend (Next.js su porta `3000`).
+2. **`beauty_salon_scripts\2_rebuild_services.bat`**: Ricompila da zero (`--no-cache`) le immagini di Backend e Frontend e ricrea i container.
+3. **`beauty_salon_scripts\3_cleanup_compose.bat`**: Arresta e rimuove container e reti, chiedendo facoltativamente se ripulire anche i dati persistenti del DB (`-v`).
+
+In alternativa da terminale:
 ```bash
-# Build dell'immagine backend
-cd backend
-docker build -t beauty-salon-api .
-
-# Avvio del container sulla porta 8080
-docker run -d -p 8080:8080 --name beauty-salon-api beauty-salon-api
+# Avvio con podman compose / docker compose dalla root:
+podman compose -f docker-compose.yml up -d
 ```
 
 ---
