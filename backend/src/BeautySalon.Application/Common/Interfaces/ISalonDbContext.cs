@@ -18,6 +18,8 @@ public interface ISalonDbContext
     DbSet<User> Users { get; }
     DbSet<Role> Roles { get; }
     DbSet<UserRole> UserRoles { get; }
+    DbSet<SalonOpeningHour> SalonOpeningHours { get; }
+    DbSet<SalonClosure> SalonClosures { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

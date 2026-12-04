@@ -17,3 +17,4 @@ C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.pdb
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.genruntimeconfig.cache
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\ref\BeautySalon.Infrastructure.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.sourcelink.json

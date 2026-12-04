@@ -12,4 +12,6 @@ public class CustomerSalon : BaseAuditableEntity
 
     public bool IsFavorite { get; set; }
     public string? Notes { get; set; }
+    public DateTime JoinedAtUtc { get; set; } = DateTime.UtcNow;
+    public string Source { get; set; } = "Manual";
 }

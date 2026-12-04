@@ -13,3 +13,4 @@ C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\ne
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\refint\BeautySalon.Application.dll
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.pdb
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\ref\BeautySalon.Application.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Application\obj\Debug\net8.0\BeautySalon.Application.sourcelink.json

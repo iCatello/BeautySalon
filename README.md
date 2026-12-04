@@ -61,6 +61,19 @@ Il backend adotta i principi della **Clean Architecture** (Onion/Hexagonal Archi
 
 ---
 
+## 👥 Modello dei Ruoli e Permessi (RBAC)
+
+Il sistema implementa una gestione dei permessi basata su 4 ruoli distinti:
+
+| # | Ruolo | Nome Sistema | Ambito / Scope | Responsabilità e Funzionalità Chiave |
+|---|---|---|---|---|
+| **1** | **Amministratore di Sistema** | `Admin` | Globale (Cross-salon) | • Configurazione globale e censimento di tutti i saloni.<br>• Creazione e abilitazione degli amministratori di salone.<br>• Supervisione e configurazione di operatori, servizi e appuntamenti a livello globale.<br>• Gestione utenti, ruoli e monitoraggio della piattaforma. |
+| **2** | **Amministratore di Salone** | `SalonAdmin` | Singolo Salone (`SalonId`) | • Definizione del catalogo servizi del salone (nome, costo, durata/tempo impiegato, tempi di posa e buffer).<br>• Definizione orari di apertura e chiusura del salone.<br>• Gestione anagrafica operatori della propria sede.<br>• Pianificazione turni e orari di lavoro per singolo operatore (`WorkingSchedule`), gestione ferie/assenze.<br>• Assegnazione delle competenze servizi-operatore (`OperatorService`).<br>• Visualizzazione, inserimento e gestione degli appuntamenti di tutti gli operatori del salone. |
+| **3** | **Operatore del Salone** | `Operator` | Singolo Operatore | • Accesso alla propria agenda e calendario personale.<br>• Visualizzazione, presa in carico e avanzamento dei propri appuntamenti.<br>• Consultazione dello storico clienti assegnati. |
+| **4** | **Utente / Cliente Finale** | `Customer` | Pubblico / Profilo Cliente | • Ricerca e consultazione del catalogo saloni e listino servizi.<br>• Verifica disponibilità slot liberi in tempo reale.<br>• Prenotazione appuntamenti in autonomia:<br>&nbsp;&nbsp;– Scelta facoltativa dell'operatore preferito (oppure assegnazione automatica in base alla prima disponibilità).<br>• Storico e stato delle proprie prenotazioni con eventuale cancellazione/riprogrammazione. |
+
+---
+
 ## 📋 Prerequisiti
 
 Assicurati di avere installato:

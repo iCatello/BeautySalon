@@ -1,9 +1,9 @@
 @echo off
 setlocal enabledelayedexpansion
-title Beauty Salon - Rebuild Frontend & Backend
+title Beauty Salon - Rebuild Frontend e Backend
 
 echo ========================================================
-echo   BEAUTY SALON - Rebuild Frontend & Backend
+echo   BEAUTY SALON - Rebuild Frontend e Backend
 echo ========================================================
 echo.
 
@@ -29,14 +29,15 @@ if "%COMPOSE_CMD%"=="" (
         echo [INFO] Podman compose non rilevato, fallback su docker compose...
         set COMPOSE_CMD=docker compose
     ) else (
-        echo [ERRORE] Nessun comando compose trovato (podman compose / podman-compose / docker compose).
+        echo [ERRORE] Nessun comando compose trovato.
+        echo Assicurati che Podman o Docker siano installati e presenti nel PATH.
         pause
         exit /b 1
     )
 )
 
 echo [INFO] Rilevato comando: %COMPOSE_CMD%
-echo [INFO] Avvio rebuild senza cache per i servizi 'backend' e 'frontend'...
+echo [INFO] Avvio rebuild senza cache per i servizi backend e frontend...
 echo.
 
 %COMPOSE_CMD% -f docker-compose.yml build --no-cache backend frontend
@@ -55,7 +56,7 @@ echo [INFO] Riavvio dei container aggiornati...
 echo.
 echo ========================================================
 echo   Rebuild completato con successo!
-echo   I container 'backend' e 'frontend' sono stati aggiornati.
+echo   I container backend e frontend sono stati aggiornati.
 echo ========================================================
 echo.
 pause

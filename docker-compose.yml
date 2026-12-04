@@ -38,9 +38,14 @@ services:
       dockerfile: Dockerfile
     container_name: beauty-salon-frontend
     restart: unless-stopped
+    env_file:
+      - ./frontend-web/.env.local
     environment:
       - NODE_ENV=production
+      - NEXTAUTH_URL=http://localhost:3000
+      - AUTH_TRUST_HOST=true
       - NEXT_PUBLIC_API_URL=http://localhost:8085/api
+      - INTERNAL_API_URL=http://backend:8080/api
     ports:
       - "3000:3000"
     depends_on:

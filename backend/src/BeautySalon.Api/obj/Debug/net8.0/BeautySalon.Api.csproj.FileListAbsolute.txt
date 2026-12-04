@@ -118,10 +118,14 @@ C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\sta
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\staticwebassets.build.json.cache
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\staticwebassets.development.json
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\BeautySa.2D1FE0E1.Up2Date
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\BeautySalon.Api.dll
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\refint\BeautySalon.Api.dll
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\BeautySalon.Api.pdb
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\BeautySalon.Api.genruntimeconfig.cache
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\ref\BeautySalon.Api.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Api\obj\Debug\net8.0\BeautySalon.Api.sourcelink.json

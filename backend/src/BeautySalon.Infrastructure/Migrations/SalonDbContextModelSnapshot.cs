@@ -38,6 +38,10 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("cancelled_at_utc");
 
+                    b.Property<Guid?>("CancelledByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cancelled_by_user_id");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
@@ -53,9 +57,18 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasDefaultValue(0m)
                         .HasColumnName("deposit_amount");
 
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
                     b.Property<Guid>("SalonId")
                         .HasColumnType("uuid")
                         .HasColumnName("salon_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -151,7 +164,6 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasColumnName("created_at_utc");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)")
                         .HasColumnName("email");
@@ -169,7 +181,6 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasColumnName("last_name");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
                         .HasColumnName("phone_number");
@@ -223,10 +234,19 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_favorite");
 
+                    b.Property<DateTime>("JoinedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at_utc");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("notes");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -293,8 +313,15 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
                     b.HasKey("Id")
                         .HasName("pk_operators");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_operators_user_id");
 
                     b.HasIndex("SalonId", "Email")
                         .IsUnique()
@@ -467,6 +494,38 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text")
+                        .HasColumnName("email");
+
+                    b.Property<int>("FreeCancellationHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("free_cancellation_hours");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("JoinCode")
+                        .HasColumnType("text")
+                        .HasColumnName("join_code");
+
+                    b.Property<string>("LogoUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("logo_url");
+
+                    b.Property<int>("MaxAdvanceDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_advance_days");
+
+                    b.Property<int>("MinAdvanceMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_advance_minutes");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -477,6 +536,10 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
                         .HasColumnName("phone_number");
+
+                    b.Property<int>("SlotIntervalMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("slot_interval_minutes");
 
                     b.Property<string>("TimeZoneId")
                         .IsRequired()
@@ -496,6 +559,99 @@ namespace BeautySalon.Infrastructure.Migrations
                     b.ToTable("salons", (string)null);
                 });
 
+            modelBuilder.Entity("BeautySalon.Domain.Entities.SalonClosure", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<bool>("IsRecurringYearly")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_recurring_yearly");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("SalonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("salon_id");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_salon_closures");
+
+                    b.HasIndex("SalonId")
+                        .HasDatabaseName("ix_salon_closures_salon_id");
+
+                    b.ToTable("salon_closures", (string)null);
+                });
+
+            modelBuilder.Entity("BeautySalon.Domain.Entities.SalonOpeningHour", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<TimeOnly?>("BreakEndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("break_end_time");
+
+                    b.Property<TimeOnly?>("BreakStartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("break_start_time");
+
+                    b.Property<TimeOnly>("CloseTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("close_time");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer")
+                        .HasColumnName("day_of_week");
+
+                    b.Property<TimeOnly>("OpenTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("open_time");
+
+                    b.Property<Guid>("SalonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("salon_id");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_salon_opening_hours");
+
+                    b.HasIndex("SalonId")
+                        .HasDatabaseName("ix_salon_opening_hours_salon_id");
+
+                    b.ToTable("salon_opening_hours", (string)null);
+                });
+
             modelBuilder.Entity("BeautySalon.Domain.Entities.Service", b =>
                 {
                     b.Property<Guid>("Id")
@@ -508,6 +664,10 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(0)
                         .HasColumnName("buffer_time_minutes");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("text")
+                        .HasColumnName("category");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -527,6 +687,10 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("description");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -542,6 +706,10 @@ namespace BeautySalon.Infrastructure.Migrations
                     b.Property<Guid>("SalonId")
                         .HasColumnType("uuid")
                         .HasColumnName("salon_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -614,9 +782,14 @@ namespace BeautySalon.Infrastructure.Migrations
 
             modelBuilder.Entity("BeautySalon.Domain.Entities.UserRole", b =>
                 {
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("user_id");
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
 
                     b.Property<Guid>("RoleId")
                         .HasColumnType("uuid")
@@ -626,19 +799,15 @@ namespace BeautySalon.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("salon_id");
 
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc");
-
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
 
-                    b.HasKey("UserId", "RoleId", "SalonId")
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
                         .HasName("pk_user_roles");
 
                     b.HasIndex("RoleId")
@@ -646,6 +815,16 @@ namespace BeautySalon.Infrastructure.Migrations
 
                     b.HasIndex("SalonId")
                         .HasDatabaseName("ix_user_roles_salon_id");
+
+                    b.HasIndex("UserId", "RoleId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_roles_user_id_role_id")
+                        .HasFilter("\"salon_id\" IS NULL");
+
+                    b.HasIndex("UserId", "RoleId", "SalonId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_roles_user_id_role_id_salon_id")
+                        .HasFilter("\"salon_id\" IS NOT NULL");
 
                     b.ToTable("user_roles", (string)null);
                 });
@@ -790,7 +969,14 @@ namespace BeautySalon.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_operators_salons_salon_id");
 
+                    b.HasOne("BeautySalon.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .HasConstraintName("fk_operators_users_user_id");
+
                     b.Navigation("Salon");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("BeautySalon.Domain.Entities.OperatorAbsence", b =>
@@ -824,6 +1010,30 @@ namespace BeautySalon.Infrastructure.Migrations
                     b.Navigation("Operator");
 
                     b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("BeautySalon.Domain.Entities.SalonClosure", b =>
+                {
+                    b.HasOne("BeautySalon.Domain.Entities.Salon", "Salon")
+                        .WithMany("Closures")
+                        .HasForeignKey("SalonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_salon_closures_salons_salon_id");
+
+                    b.Navigation("Salon");
+                });
+
+            modelBuilder.Entity("BeautySalon.Domain.Entities.SalonOpeningHour", b =>
+                {
+                    b.HasOne("BeautySalon.Domain.Entities.Salon", "Salon")
+                        .WithMany("OpeningHours")
+                        .HasForeignKey("SalonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_salon_opening_hours_salons_salon_id");
+
+                    b.Navigation("Salon");
                 });
 
             modelBuilder.Entity("BeautySalon.Domain.Entities.Service", b =>
@@ -862,7 +1072,6 @@ namespace BeautySalon.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("SalonId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_user_roles_salons_salon_id");
 
                     b.HasOne("BeautySalon.Domain.Entities.User", "User")
@@ -923,7 +1132,11 @@ namespace BeautySalon.Infrastructure.Migrations
                 {
                     b.Navigation("Appointments");
 
+                    b.Navigation("Closures");
+
                     b.Navigation("CustomerSalons");
+
+                    b.Navigation("OpeningHours");
 
                     b.Navigation("Operators");
 

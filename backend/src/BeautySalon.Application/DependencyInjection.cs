@@ -1,12 +1,14 @@
-﻿namespace BeautySalon.Application;
-
+﻿using BeautySalon.Application.Common.Interfaces;
+using BeautySalon.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
+
+namespace BeautySalon.Application;
 
 public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // Qui verranno registrati MediatR, FluentValidation e automapper
+        services.AddScoped<IAvailabilityService, AvailabilityService>();
         return services;
     }
 }

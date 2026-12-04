@@ -29,7 +29,8 @@ if "%COMPOSE_CMD%"=="" (
         echo [INFO] Podman compose non rilevato, fallback su docker compose...
         set COMPOSE_CMD=docker compose
     ) else (
-        echo [ERRORE] Nessun comando compose trovato (podman compose / podman-compose / docker compose).
+        echo [ERRORE] Nessun comando compose trovato.
+        echo Assicurati che Podman o Docker siano installati e presenti nel PATH.
         pause
         exit /b 1
     )
@@ -37,7 +38,7 @@ if "%COMPOSE_CMD%"=="" (
 
 echo [INFO] Rilevato comando: %COMPOSE_CMD%
 echo.
-set /p REMOVE_VOLUMES="Vuoi rimuovere anche i volumi persistenti (database PostgreSQL)? [s/N]: "
+set /p REMOVE_VOLUMES="Vuoi rimuovere anche i volumi persistenti del database? [s/N]: "
 
 if /i "%REMOVE_VOLUMES%"=="s" (
     echo.
@@ -45,7 +46,7 @@ if /i "%REMOVE_VOLUMES%"=="s" (
     %COMPOSE_CMD% -f docker-compose.yml down -v --remove-orphans
 ) else (
     echo.
-    echo [INFO] Arresto e rimozione di container e reti (dati del database preservati)...
+    echo [INFO] Arresto e rimozione di container e reti [dati DB preservati]...
     %COMPOSE_CMD% -f docker-compose.yml down --remove-orphans
 )
 

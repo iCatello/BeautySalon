@@ -9,6 +9,9 @@ public class Operator : BaseAuditableEntity
     public Guid SalonId { get; set; }
     public Salon Salon { get; set; } = null!;
 
+    public Guid? UserId { get; set; }
+    public User? User { get; set; }
+
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;

@@ -13,6 +13,9 @@ public class Service : BaseAuditableEntity
     public int DefaultDurationMinutes { get; set; }
     public int ProcessingTimeMinutes { get; set; } = 0;
     public int BufferTimeMinutes { get; set; } = 0;
+    public string? Category { get; set; }
+    public bool IsActive { get; set; } = true;
+    public int SortOrder { get; set; } = 0;
 
     public ICollection<OperatorService> OperatorServices { get; set; } = new List<OperatorService>();
 }

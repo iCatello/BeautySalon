@@ -13,8 +13,8 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
 
         builder.Property(c => c.FirstName).HasMaxLength(100).IsRequired();
         builder.Property(c => c.LastName).HasMaxLength(100).IsRequired();
-        builder.Property(c => c.Email).HasMaxLength(150).IsRequired();
-        builder.Property(c => c.PhoneNumber).HasMaxLength(30).IsRequired();
+        builder.Property(c => c.Email).HasMaxLength(150);
+        builder.Property(c => c.PhoneNumber).HasMaxLength(30);
 
         builder.HasIndex(c => c.Email).IsUnique();
         builder.HasIndex(c => c.PhoneNumber);

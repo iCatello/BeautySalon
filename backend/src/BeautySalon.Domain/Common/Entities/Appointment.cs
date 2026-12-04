@@ -17,6 +17,9 @@ public class Appointment : BaseAuditableEntity
     public decimal DepositAmount { get; set; } = 0m;
     public string? CancellationReason { get; set; }
     public DateTime? CancelledAtUtc { get; set; }
+    public Guid? CancelledByUserId { get; set; }
+    public string? Notes { get; set; }
+    public string Source { get; set; } = "Online";
 
     public ICollection<AppointmentItem> Items { get; set; } = new List<AppointmentItem>();
 }

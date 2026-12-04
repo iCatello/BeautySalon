@@ -28,6 +28,8 @@ public class SalonDbContext : DbContext, ISalonDbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<SalonOpeningHour> SalonOpeningHours => Set<SalonOpeningHour>();
+    public DbSet<SalonClosure> SalonClosures => Set<SalonClosure>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
