@@ -26,10 +26,14 @@ public class ServicesController : ControllerBase
         if (salonId.HasValue)
         {
             query = query.Where(s => s.SalonId == salonId.Value);
+
+            // I servizi disattivati sono visibili solo allo staff del salone.
+            if (!_currentUser.IsStaffOf(salonId.Value))
+                query = query.Where(s => s.IsActive);
         }
 
         var services = await query
-            .OrderBy(s => s.Name)
+            .OrderBy(s => s.SortOrder).ThenBy(s => s.Name)
             .Select(s => new ServiceResponse(
                 s.Id,
                 s.SalonId,
@@ -38,7 +42,10 @@ public class ServicesController : ControllerBase
                 s.DefaultPrice,
                 s.DefaultDurationMinutes,
                 s.ProcessingTimeMinutes,
-                s.BufferTimeMinutes
+                s.BufferTimeMinutes,
+                s.IsActive,
+                s.Category,
+                s.SortOrder
             ))
             .ToListAsync(ct);
 
@@ -53,7 +60,7 @@ public class ServicesController : ControllerBase
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == id, ct);
 
-        if (service is null)
+        if (service is null || (!service.IsActive && !_currentUser.IsStaffOf(service.SalonId)))
             return NotFound($"Servizio con ID {id} non trovato.");
 
         return Ok(new ServiceResponse(
@@ -64,7 +71,10 @@ public class ServicesController : ControllerBase
             service.DefaultPrice,
             service.DefaultDurationMinutes,
             service.ProcessingTimeMinutes,
-            service.BufferTimeMinutes
+            service.BufferTimeMinutes,
+            service.IsActive,
+            service.Category,
+            service.SortOrder
         ));
     }
 
@@ -90,7 +100,9 @@ public class ServicesController : ControllerBase
             DefaultPrice = request.DefaultPrice,
             DefaultDurationMinutes = request.DefaultDurationMinutes,
             ProcessingTimeMinutes = request.ProcessingTimeMinutes,
-            BufferTimeMinutes = request.BufferTimeMinutes
+            BufferTimeMinutes = request.BufferTimeMinutes,
+            Category = request.Category,
+            SortOrder = request.SortOrder
         };
 
         _context.Services.Add(service);
@@ -104,7 +116,10 @@ public class ServicesController : ControllerBase
             service.DefaultPrice,
             service.DefaultDurationMinutes,
             service.ProcessingTimeMinutes,
-            service.BufferTimeMinutes
+            service.BufferTimeMinutes,
+            service.IsActive,
+            service.Category,
+            service.SortOrder
         );
 
         return CreatedAtAction(nameof(GetById), new { id = service.Id }, response);
@@ -127,6 +142,9 @@ public class ServicesController : ControllerBase
         service.DefaultDurationMinutes = request.DefaultDurationMinutes;
         service.ProcessingTimeMinutes = request.ProcessingTimeMinutes;
         service.BufferTimeMinutes = request.BufferTimeMinutes;
+        service.IsActive = request.IsActive;
+        service.Category = request.Category;
+        service.SortOrder = request.SortOrder;
 
         await _context.SaveChangesAsync(ct);
         return NoContent();
@@ -140,12 +158,25 @@ public class ServicesController : ControllerBase
         if (service is null)
             return NotFound($"Servizio con ID {id} non trovato.");
 
-        // Verifica che non sia usato in appuntamenti attivi
+        // Prenotazioni future ancora attive: il servizio non si può togliere
         var hasActiveAppointments = await _context.AppointmentItems
-            .AnyAsync(ai => ai.ServiceId == id && ai.Appointment.Status != Domain.Common.Enums.AppointmentStatus.Cancelled, ct);
+            .AnyAsync(ai => ai.ServiceId == id
+                            && ai.EndUtc > DateTime.UtcNow
+                            && (ai.Appointment.Status == Domain.Common.Enums.AppointmentStatus.Confirmed
+                                || ai.Appointment.Status == Domain.Common.Enums.AppointmentStatus.Draft), ct);
 
         if (hasActiveAppointments)
-            return Conflict("Impossibile eliminare il servizio: esistono prenotazioni attive associate.");
+            return Conflict("Impossibile eliminare il servizio: esistono prenotazioni future associate. Annullale o spostale prima.");
+
+        // Con storico (anche concluso o annullato) il vincolo del database impedisce l'eliminazione:
+        // il servizio viene solo disattivato e non è più prenotabile.
+        var hasHistory = await _context.AppointmentItems.AnyAsync(ai => ai.ServiceId == id, ct);
+        if (hasHistory)
+        {
+            service.IsActive = false;
+            await _context.SaveChangesAsync(ct);
+            return Ok(new { deactivated = true, message = "Il servizio ha uno storico: è stato disattivato invece di essere eliminato." });
+        }
 
         _context.Services.Remove(service);
         await _context.SaveChangesAsync(ct);

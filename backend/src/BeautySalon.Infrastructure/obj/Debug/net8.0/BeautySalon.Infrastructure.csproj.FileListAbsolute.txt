@@ -11,10 +11,10 @@ C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.AssemblyInfoInputs.cache
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.AssemblyInfo.cs
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.csproj.CoreCompileInputs.cache
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.sourcelink.json
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySa.FF73A72D.Up2Date
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.dll
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\refint\BeautySalon.Infrastructure.dll
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.pdb
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.genruntimeconfig.cache
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\ref\BeautySalon.Infrastructure.dll
-C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Infrastructure\obj\Debug\net8.0\BeautySalon.Infrastructure.sourcelink.json

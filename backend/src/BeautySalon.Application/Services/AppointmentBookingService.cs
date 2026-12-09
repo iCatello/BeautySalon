@@ -164,8 +164,115 @@ public class AppointmentBookingService : IAppointmentBookingService
         });
     }
 
+    public async Task<BookingResult> RescheduleAsync(Guid appointmentId, DateTime newStartUtc, CancellationToken ct = default)
+    {
+        var startUtc = SalonTime.NormalizeUtc(newStartUtc);
+
+        var existing = await _context.Appointments.AsNoTracking()
+            .Include(a => a.Items).ThenInclude(i => i.Service)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId, ct);
+
+        if (existing is null || existing.Items.Count == 0)
+            return Fail(BookingFailure.Invalid, "Prenotazione non trovata.");
+
+        if (existing.Status is AppointmentStatus.Cancelled or AppointmentStatus.Completed or AppointmentStatus.NoShow)
+            return Fail(BookingFailure.Conflict, "Solo gli appuntamenti attivi possono essere spostati.");
+
+        if (startUtc < DateTime.UtcNow.AddMinutes(-5))
+            return Fail(BookingFailure.Invalid, "Non si può spostare un appuntamento nel passato.");
+
+        // Si mantengono servizi, operatori, durate e prezzi già concordati
+        var ordered = existing.Items.OrderBy(i => i.StartUtc).ToList();
+        var steps = ordered.Select(i => new PlanStep(
+            i.ServiceId,
+            i.OperatorId,
+            Math.Max(1, (int)Math.Round((i.EndUtc - i.StartUtc).TotalMinutes)),
+            i.Service.ProcessingTimeMinutes,
+            i.Service.BufferTimeMinutes,
+            i.AppliedPrice)).ToList();
+
+        var plan = SlotPlanner.Build(startUtc, steps);
+        var operatorIds = plan.Items.Select(i => i.OperatorId).Distinct().OrderBy(x => x).ToList();
+
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            _context.ChangeTracker.Clear();
+            await using var tx = await _context.Database.BeginTransactionAsync(ct);
+            await LockOperatorsAsync(operatorIds, ct);
+
+            if (await HasConflictAsync(plan, ct, excludeAppointmentId: appointmentId))
+                return Fail(BookingFailure.Conflict, "L'operatore non è disponibile nel nuovo orario.");
+
+            var tracked = await _context.Appointments.Include(a => a.Items).FirstAsync(a => a.Id == appointmentId, ct);
+            var trackedItems = tracked.Items.OrderBy(i => i.StartUtc).ToList();
+            for (var i = 0; i < trackedItems.Count && i < plan.Items.Count; i++)
+            {
+                trackedItems[i].StartUtc = plan.Items[i].StartUtc;
+                trackedItems[i].EndUtc = plan.Items[i].EndUtc;
+            }
+
+            await _context.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+
+            return new BookingResult(BookingFailure.None, null, tracked.Id, tracked.Status, tracked.TotalPrice);
+        });
+    }
+
+    public async Task<BookingResult> ReinstateAsync(Guid appointmentId, AppointmentStatus newStatus, CancellationToken ct = default)
+    {
+        var existing = await _context.Appointments.AsNoTracking()
+            .Include(a => a.Items).ThenInclude(i => i.Service)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId, ct);
+
+        if (existing is null || existing.Items.Count == 0)
+            return Fail(BookingFailure.Invalid, "Prenotazione non trovata.");
+
+        var items = existing.Items.OrderBy(i => i.StartUtc).Select(i =>
+        {
+            var ranges = SlotPlanner.BusyRangesOf(i.StartUtc, i.EndUtc, i.Service.ProcessingTimeMinutes, i.Service.BufferTimeMinutes).ToList();
+            var buffer = ranges.Count > 1 ? ranges[1] : new TimeRange(i.EndUtc, i.EndUtc);
+            return new PlannedItem(i.ServiceId, i.OperatorId, i.StartUtc, i.EndUtc, i.AppliedPrice, ranges[0], buffer);
+        }).ToList();
+
+        var plan = new AppointmentPlan(items, items[0].StartUtc, items.Max(i => i.EndUtc), items.Sum(i => i.Price));
+        var operatorIds = items.Select(i => i.OperatorId).Distinct().OrderBy(x => x).ToList();
+
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            _context.ChangeTracker.Clear();
+            await using var tx = await _context.Database.BeginTransactionAsync(ct);
+            await LockOperatorsAsync(operatorIds, ct);
+
+            if (await HasConflictAsync(plan, ct, excludeAppointmentId: appointmentId))
+                return Fail(BookingFailure.Conflict, "Lo slot è stato nel frattempo occupato da un'altra prenotazione: impossibile ripristinare.");
+
+            var tracked = await _context.Appointments.FirstAsync(a => a.Id == appointmentId, ct);
+            tracked.Status = newStatus;
+            tracked.CancellationReason = null;
+            tracked.CancelledAtUtc = null;
+
+            await _context.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+
+            return new BookingResult(BookingFailure.None, null, tracked.Id, tracked.Status, tracked.TotalPrice);
+        });
+    }
+
+    // Ordine fisso (per Id) dei lock: nessun deadlock tra operazioni con più operatori
+    private async Task LockOperatorsAsync(IEnumerable<Guid> operatorIds, CancellationToken ct)
+    {
+        foreach (var operatorId in operatorIds)
+        {
+            var key = operatorId.ToString();
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", ct);
+        }
+    }
+
     /// <summary>True se un intervallo del piano si sovrappone a un altro appuntamento dello stesso operatore.</summary>
-    private async Task<bool> HasConflictAsync(AppointmentPlan plan, CancellationToken ct)
+    private async Task<bool> HasConflictAsync(AppointmentPlan plan, CancellationToken ct, Guid? excludeAppointmentId = null)
     {
         var from = plan.StartUtc.AddHours(-12);
         var to = plan.EndUtc.AddHours(12);
@@ -174,6 +281,7 @@ public class AppointmentBookingService : IAppointmentBookingService
         {
             var existing = await _context.AppointmentItems.AsNoTracking()
                 .Where(ai => ai.OperatorId == operatorId
+                             && (excludeAppointmentId == null || ai.AppointmentId != excludeAppointmentId)
                              && ai.StartUtc < to && ai.EndUtc > from
                              && ai.Appointment.Status != AppointmentStatus.Cancelled
                              && ai.Appointment.Status != AppointmentStatus.NoShow)

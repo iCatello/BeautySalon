@@ -39,4 +39,10 @@ public record BookingResult(
 public interface IAppointmentBookingService
 {
     Task<BookingResult> CreateAsync(BookingCommand command, CancellationToken ct = default);
+
+    /// <summary>Sposta un appuntamento attivo mantenendo servizi, operatori e durate. Solo staff (nessun vincolo di griglia).</summary>
+    Task<BookingResult> RescheduleAsync(Guid appointmentId, DateTime newStartUtc, CancellationToken ct = default);
+
+    /// <summary>Riporta in stato attivo un appuntamento annullato/non presentato, solo se lo slot è ancora libero.</summary>
+    Task<BookingResult> ReinstateAsync(Guid appointmentId, AppointmentStatus newStatus, CancellationToken ct = default);
 }

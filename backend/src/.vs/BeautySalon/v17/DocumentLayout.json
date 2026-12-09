@@ -3,52 +3,12 @@
   "WorkspaceRootPath": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{1E33D92B-490A-4FED-8A57-D67CB5ED4E14}|BeautySalon.Api\\BeautySalon.Api.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{1E33D92B-490A-4FED-8A57-D67CB5ED4E14}|BeautySalon.Api\\BeautySalon.Api.csproj|solutionrelative:beautysalon.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{1E33D92B-490A-4FED-8A57-D67CB5ED4E14}|BeautySalon.Api\\BeautySalon.Api.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.api\\controllers\\appointmentscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1E33D92B-490A-4FED-8A57-D67CB5ED4E14}|BeautySalon.Api\\BeautySalon.Api.csproj|solutionrelative:beautysalon.api\\controllers\\appointmentscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{1E33D92B-490A-4FED-8A57-D67CB5ED4E14}|BeautySalon.Api\\BeautySalon.Api.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.api\\controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{1E33D92B-490A-4FED-8A57-D67CB5ED4E14}|BeautySalon.Api\\BeautySalon.Api.csproj|solutionrelative:beautysalon.api\\controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.infrastructure\\persistence\\configurations\\userroleconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|solutionrelative:beautysalon.infrastructure\\persistence\\configurations\\userroleconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4C77F336-E509-47AE-85DB-F0FBEB8B2A20}|BeautySalon.Domain\\BeautySalon.Domain.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.domain\\common\\entities\\userrole.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4C77F336-E509-47AE-85DB-F0FBEB8B2A20}|BeautySalon.Domain\\BeautySalon.Domain.csproj|solutionrelative:beautysalon.domain\\common\\entities\\userrole.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.infrastructure\\persistence\\configurations\\customerconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|solutionrelative:beautysalon.infrastructure\\persistence\\configurations\\customerconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4C77F336-E509-47AE-85DB-F0FBEB8B2A20}|BeautySalon.Domain\\BeautySalon.Domain.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.domain\\common\\entities\\customer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4C77F336-E509-47AE-85DB-F0FBEB8B2A20}|BeautySalon.Domain\\BeautySalon.Domain.csproj|solutionrelative:beautysalon.domain\\common\\entities\\customer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.infrastructure\\persistence\\configurations\\userconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|solutionrelative:beautysalon.infrastructure\\persistence\\configurations\\userconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.infrastructure\\persistence\\salondbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|solutionrelative:beautysalon.infrastructure\\persistence\\salondbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D7B30B1B-6934-4161-8B11-C7409B406C84}|BeautySalon.Application\\BeautySalon.Application.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.application\\common\\interfaces\\isalondbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D7B30B1B-6934-4161-8B11-C7409B406C84}|BeautySalon.Application\\BeautySalon.Application.csproj|solutionrelative:beautysalon.application\\common\\interfaces\\isalondbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.infrastructure\\persistence\\configurations\\roleconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B9949586-D889-4CE3-9882-38E25C17436D}|BeautySalon.Infrastructure\\BeautySalon.Infrastructure.csproj|solutionrelative:beautysalon.infrastructure\\persistence\\configurations\\roleconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4C77F336-E509-47AE-85DB-F0FBEB8B2A20}|BeautySalon.Domain\\BeautySalon.Domain.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.domain\\common\\entities\\users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4C77F336-E509-47AE-85DB-F0FBEB8B2A20}|BeautySalon.Domain\\BeautySalon.Domain.csproj|solutionrelative:beautysalon.domain\\common\\entities\\users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4C77F336-E509-47AE-85DB-F0FBEB8B2A20}|BeautySalon.Domain\\BeautySalon.Domain.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.domain\\common\\entities\\role.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4C77F336-E509-47AE-85DB-F0FBEB8B2A20}|BeautySalon.Domain\\BeautySalon.Domain.csproj|solutionrelative:beautysalon.domain\\common\\entities\\role.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{1E33D92B-490A-4FED-8A57-D67CB5ED4E14}|BeautySalon.Api\\BeautySalon.Api.csproj|c:\\progetti\\studio\\beauty_salon\\backend\\src\\beautysalon.api\\controllers\\customerscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1E33D92B-490A-4FED-8A57-D67CB5ED4E14}|BeautySalon.Api\\BeautySalon.Api.csproj|solutionrelative:beautysalon.api\\controllers\\customerscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -58,7 +18,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 10,
+          "SelectedChildIndex": 11,
           "Children": [
             {
               "$type": "Bookmark",
@@ -101,159 +61,33 @@
               "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
             },
             {
+              "$type": "Bookmark",
+              "Name": "ST:132:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "appsettings.json",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Api\\appsettings.json",
-              "RelativeDocumentMoniker": "BeautySalon.Api\\appsettings.json",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Api\\appsettings.json",
-              "RelativeToolTip": "BeautySalon.Api\\appsettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAABBAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-09-28T13:35:52.535Z",
+              "Title": "AppointmentsController.cs",
+              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Api\\Controllers\\AppointmentsController.cs",
+              "RelativeDocumentMoniker": "BeautySalon.Api\\Controllers\\AppointmentsController.cs",
+              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Api\\Controllers\\AppointmentsController.cs",
+              "RelativeToolTip": "BeautySalon.Api\\Controllers\\AppointmentsController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-09T08:51:42.341Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "UsersController.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Api\\Controllers\\UsersController.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Api\\Controllers\\UsersController.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Api\\Controllers\\UsersController.cs",
-              "RelativeToolTip": "BeautySalon.Api\\Controllers\\UsersController.cs",
-              "ViewState": "AgIAAA4AAAAAAAAAAAAAwCoAAAAiAAAAAAAAAA==",
+              "Title": "CustomersController.cs",
+              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Api\\Controllers\\CustomersController.cs",
+              "RelativeDocumentMoniker": "BeautySalon.Api\\Controllers\\CustomersController.cs",
+              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Api\\Controllers\\CustomersController.cs",
+              "RelativeToolTip": "BeautySalon.Api\\Controllers\\CustomersController.cs",
+              "ViewState": "AgIAAKAAAAAAAAAAAAAwwLsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T13:15:19.092Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "UserRoleConfiguration.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\Configurations\\UserRoleConfiguration.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Infrastructure\\Persistence\\Configurations\\UserRoleConfiguration.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\Configurations\\UserRoleConfiguration.cs",
-              "RelativeToolTip": "BeautySalon.Infrastructure\\Persistence\\Configurations\\UserRoleConfiguration.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABwAAAAmAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T10:08:35.544Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "CustomerConfiguration.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\Configurations\\CustomerConfiguration.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Infrastructure\\Persistence\\Configurations\\CustomerConfiguration.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\Configurations\\CustomerConfiguration.cs",
-              "RelativeToolTip": "BeautySalon.Infrastructure\\Persistence\\Configurations\\CustomerConfiguration.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABoAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T10:18:27.696Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "Customer.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Domain\\Common\\Entities\\Customer.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Domain\\Common\\Entities\\Customer.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Domain\\Common\\Entities\\Customer.cs",
-              "RelativeToolTip": "BeautySalon.Domain\\Common\\Entities\\Customer.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T10:18:08.394Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "RoleConfiguration.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\Configurations\\RoleConfiguration.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Infrastructure\\Persistence\\Configurations\\RoleConfiguration.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\Configurations\\RoleConfiguration.cs",
-              "RelativeToolTip": "BeautySalon.Infrastructure\\Persistence\\Configurations\\RoleConfiguration.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAA6AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T10:07:47.72Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "UserRole.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Domain\\Common\\Entities\\UserRole.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Domain\\Common\\Entities\\UserRole.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Domain\\Common\\Entities\\UserRole.cs",
-              "RelativeToolTip": "BeautySalon.Domain\\Common\\Entities\\UserRole.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T10:06:37.926Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "Role.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Domain\\Common\\Entities\\Role.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Domain\\Common\\Entities\\Role.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Domain\\Common\\Entities\\Role.cs",
-              "RelativeToolTip": "BeautySalon.Domain\\Common\\Entities\\Role.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T10:06:13.802Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "ISalonDbContext.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Application\\Common\\Interfaces\\ISalonDbContext.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Application\\Common\\Interfaces\\ISalonDbContext.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Application\\Common\\Interfaces\\ISalonDbContext.cs",
-              "RelativeToolTip": "BeautySalon.Application\\Common\\Interfaces\\ISalonDbContext.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAmAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T09:58:12.593Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "SalonDbContext.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\SalonDbContext.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Infrastructure\\Persistence\\SalonDbContext.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\SalonDbContext.cs",
-              "RelativeToolTip": "BeautySalon.Infrastructure\\Persistence\\SalonDbContext.cs",
-              "ViewState": "AgIAABYAAAAAAAAAAAAwwB0AAAA4AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T09:58:06.332Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "UserConfiguration.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\Configurations\\UserConfiguration.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Infrastructure\\Persistence\\Configurations\\UserConfiguration.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Infrastructure\\Persistence\\Configurations\\UserConfiguration.cs",
-              "RelativeToolTip": "BeautySalon.Infrastructure\\Persistence\\Configurations\\UserConfiguration.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB0AAAAIAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T09:57:44.02Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "Users.cs",
-              "DocumentMoniker": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Domain\\Common\\Entities\\Users.cs",
-              "RelativeDocumentMoniker": "BeautySalon.Domain\\Common\\Entities\\Users.cs",
-              "ToolTip": "C:\\PROGETTI\\STUDIO\\BEAUTY_SALON\\backend\\src\\BeautySalon.Domain\\Common\\Entities\\Users.cs",
-              "RelativeToolTip": "BeautySalon.Domain\\Common\\Entities\\Users.cs",
-              "ViewState": "AgIAAAUAAAAAAAAAAAAxwA0AAAADAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T09:56:40.323Z",
+              "WhenOpened": "2026-12-09T08:45:24.137Z",
               "EditorCaption": ""
             }
           ]

@@ -1,0 +1,10 @@
+diff a/backend/src/BeautySalon.Api/Controllers/CustomersController.cs b/backend/src/BeautySalon.Api/Controllers/CustomersController.cs	(rejected hunks)
+@@ -86,6 +194,8 @@ public class CustomersController : ControllerBase
+             query = query.Where(c => c.CustomerSalons.Any(cs => mySalonIds.Contains(cs.SalonId)));
+         }
+ 
++        var notesSalonId = salonId ?? Guid.Empty;
++
+         var customers = await query
+             .OrderBy(c => c.LastName).ThenBy(c => c.FirstName)
+             .Select(c => new

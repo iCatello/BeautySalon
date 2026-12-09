@@ -16,6 +16,9 @@ export interface Service {
     defaultDurationMinutes: number;
     processingTimeMinutes?: number;
     bufferTimeMinutes?: number;
+    isActive?: boolean;
+    category?: string | null;
+    sortOrder?: number;
 }
 
 export interface Operator {
@@ -65,3 +68,81 @@ export interface Appointment {
     cancelledAtUtc?: string | null;
     items: AppointmentItem[];
 }
+
+// ---- Backoffice salone ----
+export interface SalonDetail {
+    id: string;
+    name: string;
+    address: string;
+    city: string;
+    phoneNumber?: string | null;
+    email?: string | null;
+    description?: string | null;
+    timeZoneId: string;
+    isActive: boolean;
+    /** Visibile solo a chi gestisce il salone. */
+    joinCode?: string | null;
+    minAdvanceMinutes: number;
+    maxAdvanceDays: number;
+    freeCancellationHours: number;
+    slotIntervalMinutes: number;
+}
+
+export interface StaffCustomer {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email?: string | null;
+    phoneNumber?: string | null;
+    hasAccount: boolean;
+    notes?: string | null;
+    joinedAtUtc?: string | null;
+    appointmentsCount: number;
+}
+
+export interface OpeningHourRow {
+    id?: string;
+    dayOfWeek: number;
+    openTime: string;
+    closeTime: string;
+    breakStartTime?: string | null;
+    breakEndTime?: string | null;
+}
+
+export interface ClosureRow {
+    id: string;
+    startDate: string;
+    endDate: string;
+    reason?: string | null;
+    isRecurringYearly: boolean;
+}
+
+export interface ScheduleRow {
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+    breakStartTime?: string | null;
+    breakEndTime?: string | null;
+}
+
+export interface AbsenceRow {
+    id: string;
+    operatorId: string;
+    startUtc: string;
+    endUtc: string;
+    reason: number;
+    notes?: string | null;
+}
+
+export interface OperatorServiceLink {
+    operatorId: string;
+    operatorFullName: string;
+    serviceId: string;
+    effectiveDurationMinutes: number;
+    effectivePrice: number;
+    hasCustomOverride: boolean;
+}
+
+export const DAY_NAMES = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'] as const;
+export const ABSENCE_REASONS = ['Ferie', 'Malattia', 'Permesso', 'Altro'] as const;
+export const OPERATOR_ROLES = ['Staff', 'Senior', 'Receptionist', 'Manager'] as const;

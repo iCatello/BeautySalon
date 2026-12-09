@@ -42,6 +42,7 @@ public class AppointmentsController : ControllerBase
     public async Task<ActionResult<IEnumerable<AppointmentResponse>>> GetAll(
         [FromQuery] Guid? salonId,
         [FromQuery] Guid? operatorId,
+        [FromQuery] Guid? customerId,
         [FromQuery] DateTime? fromUtc,
         [FromQuery] DateTime? toUtc,
         CancellationToken ct)
@@ -70,6 +71,9 @@ public class AppointmentsController : ControllerBase
 
         if (operatorId.HasValue)
             query = query.Where(a => a.Items.Any(i => i.OperatorId == operatorId.Value));
+
+        if (customerId.HasValue)
+            query = query.Where(a => a.CustomerId == customerId.Value);
 
         if (fromUtc.HasValue)
             query = query.Where(a => a.Items.Any(i => i.StartUtc >= fromUtc.Value));
@@ -199,6 +203,26 @@ public class AppointmentsController : ControllerBase
             new { Id = result.AppointmentId, result.Status, result.TotalPrice });
     }
 
+    public record RescheduleRequest(DateTime StartUtc);
+
+    // POST: api/appointments/{id}/reschedule  (solo staff del salone)
+    [HttpPost("{id:guid}/reschedule")]
+    public async Task<IActionResult> Reschedule(Guid id, [FromBody] RescheduleRequest request, CancellationToken ct)
+    {
+        var salonId = await _context.Appointments
+            .AsNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => (Guid?)a.SalonId)
+            .FirstOrDefaultAsync(ct);
+
+        if (salonId is null) return NotFound("Prenotazione non trovata.");
+        if (!_currentUser.IsSalonAdminOf(salonId.Value)) return Forbid();
+
+        var result = await _booking.RescheduleAsync(id, request.StartUtc, ct);
+        if (result.Success) return NoContent();
+        return result.Failure == BookingFailure.Conflict ? Conflict(result.Message) : BadRequest(result.Message);
+    }
+
     // PATCH: api/appointments/{id}/status
     [HttpPatch("{id:guid}/status")]
     public async Task<IActionResult> UpdateStatus(
@@ -242,6 +266,15 @@ public class AppointmentsController : ControllerBase
                 if (DateTime.UtcNow > firstStartUtc.AddHours(-freeHours))
                     return Conflict($"L'annullamento online è consentito fino a {freeHours} ore prima dell'appuntamento. Contatta direttamente il salone.");
             }
+        }
+
+        // Riattivare un appuntamento annullato/non presentato: lo slot potrebbe essere stato occupato nel frattempo.
+        var reinstating = (request.Status is AppointmentStatus.Confirmed or AppointmentStatus.Draft)
+                          && appointment.Status is AppointmentStatus.Cancelled or AppointmentStatus.NoShow;
+        if (reinstating)
+        {
+            var reinstated = await _booking.ReinstateAsync(appointment.Id, request.Status, ct);
+            return reinstated.Success ? NoContent() : Conflict(reinstated.Message);
         }
 
         appointment.Status = request.Status;

@@ -5,8 +5,8 @@ C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\BeautySalon.Domain.AssemblyInfoInputs.cache
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\BeautySalon.Domain.AssemblyInfo.cs
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\BeautySalon.Domain.csproj.CoreCompileInputs.cache
+C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\BeautySalon.Domain.sourcelink.json
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\BeautySalon.Domain.dll
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\refint\BeautySalon.Domain.dll
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\BeautySalon.Domain.pdb
 C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\ref\BeautySalon.Domain.dll
-C:\PROGETTI\STUDIO\BEAUTY_SALON\backend\src\BeautySalon.Domain\obj\Debug\net8.0\BeautySalon.Domain.sourcelink.json
