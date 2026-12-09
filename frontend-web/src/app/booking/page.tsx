@@ -1,18 +1,21 @@
 ﻿'use client';
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { Salon, Service, AvailableSlot } from '@/types/api';
-import { format } from 'date-fns';
-import { it } from 'date-fns/locale';
+import { apiErrorMessage, formatDate, formatTime, todayInZone } from '@/lib/format';
 import { Calendar, Clock, CheckCircle2 } from 'lucide-react';
 
 export default function BookingPage() {
     const [selectedSalonId, setSelectedSalonId] = useState<string>('');
     const [selectedServices, setSelectedServices] = useState<string[]>([]);
-    const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
+    const [selectedDate, setSelectedDate] = useState<string>(todayInZone());
     const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
+    const [bookingError, setBookingError] = useState<string | null>(null);
+    const [confirmed, setConfirmed] = useState<{ startUtc: string; operatorName?: string; total: number } | null>(null);
+    const queryClient = useQueryClient();
 
     // 1. Carica i Saloni
     const { data: salons = [] } = useQuery<Salon[]>({
@@ -41,11 +44,39 @@ export default function BookingPage() {
         enabled: !!selectedSalonId && selectedServices.length > 0 && !!selectedDate,
     });
 
+    const selectedSalon = salons.find(s => s.id === selectedSalonId);
+    const salonTz = selectedSalon?.timeZoneId || 'Europe/Rome';
+
+    // 4. Conferma: l'ordine dei servizi e' quello della scelta, lo stesso usato per calcolare gli slot
+    const bookMutation = useMutation({
+        mutationFn: async (slot: AvailableSlot) =>
+            (await apiClient.post('/appointments', {
+                salonId: selectedSalonId,
+                startUtc: slot.startUtc,
+                items: selectedServices.map(serviceId => ({ serviceId, operatorId: slot.operatorId })),
+            })).data,
+        onSuccess: (_data, slot) => {
+            setBookingError(null);
+            setConfirmed({ startUtc: slot.startUtc, operatorName: slot.operatorName, total: slot.totalPrice });
+            setSelectedSlot(null);
+            queryClient.invalidateQueries({ queryKey: ['availability'] });
+            queryClient.invalidateQueries({ queryKey: ['my-appointments'] });
+        },
+        onError: (error) => {
+            setBookingError(apiErrorMessage(error, 'Non è stato possibile completare la prenotazione.'));
+            setSelectedSlot(null);
+            // Lo slot potrebbe essere stato preso da qualcun altro: ricarica gli orari
+            queryClient.invalidateQueries({ queryKey: ['availability'] });
+        },
+    });
+
     const toggleService = (id: string) => {
         setSelectedServices(prev =>
             prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
         );
         setSelectedSlot(null);
+        setBookingError(null);
+        setConfirmed(null);
     };
 
     return (
@@ -111,7 +142,7 @@ export default function BookingPage() {
                             <input
                                 type="date"
                                 value={selectedDate}
-                                min={format(new Date(), 'yyyy-MM-dd')}
+                                min={todayInZone(salonTz)}
                                 onChange={e => {
                                     setSelectedDate(e.target.value);
                                     setSelectedSlot(null);
@@ -129,6 +160,20 @@ export default function BookingPage() {
                         Orari Disponibili
                     </h2>
 
+                    {confirmed && (
+                        <div role="status" className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                            <p className="font-semibold flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Prenotazione confermata</p>
+                            <p className="mt-1">{formatDate(confirmed.startUtc, salonTz)} alle {formatTime(confirmed.startUtc, salonTz)}</p>
+                            {confirmed.operatorName && <p>con {confirmed.operatorName}</p>}
+                            <p>Totale: {confirmed.total.toFixed(2)} €</p>
+                            <Link href="/dashboard/customer/appointments" className="inline-block mt-2 font-medium underline">Vai alle mie prenotazioni</Link>
+                        </div>
+                    )}
+
+                    {bookingError && (
+                        <p role="alert" className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">{bookingError}</p>
+                    )}
+
                     {isLoadingSlots && <p className="text-xs text-slate-400">Calcolo disponibilità in corso...</p>}
 
                     {!isLoadingSlots && slots.length === 0 && selectedServices.length > 0 && (
@@ -137,13 +182,13 @@ export default function BookingPage() {
 
                     <div className="grid grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1">
                         {slots.map((slot, index) => {
-                            const timeLabel = format(new Date(slot.startUtc), 'HH:mm');
+                            const timeLabel = formatTime(slot.startUtc, salonTz);
                             const isSelected = selectedSlot?.startUtc === slot.startUtc && selectedSlot?.operatorId === slot.operatorId;
 
                             return (
                                 <button
                                     key={`${slot.operatorId}-${index}`}
-                                    onClick={() => setSelectedSlot(slot)}
+                                    onClick={() => { setSelectedSlot(slot); setBookingError(null); setConfirmed(null); }}
                                     className={`p-2 text-xs rounded-md border text-center transition-all ${isSelected
                                             ? 'bg-violet-600 text-white border-violet-600 font-bold'
                                             : 'border-slate-200 hover:border-violet-400'
@@ -161,13 +206,15 @@ export default function BookingPage() {
                             <div className="flex items-center gap-2 text-emerald-600 font-medium text-xs mb-2">
                                 <CheckCircle2 className="w-4 h-4" /> Orario confermabile
                             </div>
+                            <p className="text-xs text-slate-500">{formatDate(selectedSlot.startUtc, salonTz)}, ore {formatTime(selectedSlot.startUtc, salonTz)}–{formatTime(selectedSlot.endUtc, salonTz)}</p>
                             <p className="text-xs text-slate-500">Operatore: {selectedSlot.operatorName}</p>
                             <p className="text-xs text-slate-500">Totale: {selectedSlot.totalPrice.toFixed(2)} €</p>
                             <button
-                                onClick={() => alert(`Slot selezionato: ${selectedSlot.startUtc} con ${selectedSlot.operatorName}`)}
-                                className="w-full mt-4 bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-lg text-xs transition-colors"
+                                onClick={() => bookMutation.mutate(selectedSlot)}
+                                disabled={bookMutation.isPending}
+                                className="w-full mt-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-medium py-2.5 rounded-lg text-xs transition-colors"
                             >
-                                Completa Prenotazione
+                                {bookMutation.isPending ? 'Prenotazione in corso...' : 'Completa Prenotazione'}
                             </button>
                         </div>
                     )}

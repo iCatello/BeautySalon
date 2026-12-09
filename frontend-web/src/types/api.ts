@@ -37,3 +37,31 @@ export interface AvailableSlot {
     totalDurationMinutes?: number;
     totalPrice: number;
 }
+
+export interface AppointmentItem {
+    id: string;
+    serviceId: string;
+    serviceName: string;
+    operatorId: string;
+    operatorName: string;
+    startUtc: string;
+    endUtc: string;
+    appliedPrice: number;
+}
+
+/** Valori numerici dell'enum AppointmentStatus del backend. */
+export const AppointmentStatus = { Draft: 0, Confirmed: 1, Completed: 2, Cancelled: 3, NoShow: 4 } as const;
+
+export interface Appointment {
+    id: string;
+    salonId: string;
+    customerId: string;
+    customerName: string;
+    customerPhone?: string | null;
+    status: number;
+    totalPrice: number;
+    depositAmount: number;
+    cancellationReason?: string | null;
+    cancelledAtUtc?: string | null;
+    items: AppointmentItem[];
+}

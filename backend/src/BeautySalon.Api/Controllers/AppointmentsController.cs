@@ -5,18 +5,36 @@ using BeautySalon.Application.Common.Interfaces;
 using BeautySalon.Domain.Common.Enums;
 using BeautySalon.Domain.Entities;
 using BeautySalon.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class AppointmentsController : ControllerBase
 {
     private readonly ISalonDbContext _context;
+    private readonly ICurrentUser _currentUser;
+    private readonly IAppointmentBookingService _booking;
 
-    public AppointmentsController(ISalonDbContext context)
+    public AppointmentsController(ISalonDbContext context, ICurrentUser currentUser, IAppointmentBookingService booking)
     {
         _context = context;
+        _currentUser = currentUser;
+        _booking = booking;
+    }
+
+    /// <summary>
+    /// Visibilità: Admin tutto; SalonAdmin gli appuntamenti dei propri saloni; Operator i propri;
+    /// Customer solo i propri.
+    /// </summary>
+    private bool CanView(Appointment a)
+    {
+        if (_currentUser.IsSalonAdminOf(a.SalonId)) return true;
+        if (_currentUser.CustomerId is Guid customerId && a.CustomerId == customerId) return true;
+        var myOperatorIds = _currentUser.OperatorIds;
+        return a.Items.Any(i => myOperatorIds.Contains(i.OperatorId));
     }
 
     // GET: api/appointments?salonId=...&operatorId=...&fromUtc=...&toUtc=...
@@ -37,6 +55,16 @@ public class AppointmentsController : ControllerBase
                 .ThenInclude(i => i.Operator)
             .AsQueryable();
 
+        if (!_currentUser.IsAdmin)
+        {
+            var managedSalons = _currentUser.SalonAdminSalonIds.ToList();
+            var myOperatorIds = _currentUser.OperatorIds.ToList();
+            var myCustomerId = _currentUser.CustomerId ?? Guid.Empty;
+            query = query.Where(a => managedSalons.Contains(a.SalonId)
+                                     || a.Items.Any(i => myOperatorIds.Contains(i.OperatorId))
+                                     || a.CustomerId == myCustomerId);
+        }
+
         if (salonId.HasValue)
             query = query.Where(a => a.SalonId == salonId.Value);
 
@@ -50,7 +78,7 @@ public class AppointmentsController : ControllerBase
             query = query.Where(a => a.Items.Any(i => i.EndUtc <= toUtc.Value));
 
         var list = await query
-            .OrderByDescending(a => a.CreatedAtUtc)
+            .OrderByDescending(a => a.Items.Min(i => i.StartUtc))
             .Select(a => new AppointmentResponse(
                 a.Id,
                 a.SalonId,
@@ -94,6 +122,9 @@ public class AppointmentsController : ControllerBase
         if (appointment is null)
             return NotFound("Prenotazione non trovata.");
 
+        if (!CanView(appointment))
+            return Forbid();
+
         return Ok(new AppointmentResponse(
             appointment.Id,
             appointment.SalonId,
@@ -127,85 +158,45 @@ public class AppointmentsController : ControllerBase
         if (request.Items == null || request.Items.Count == 0)
             return BadRequest("Inserire almeno un servizio.");
 
-        var customerExists = await _context.Customers.AnyAsync(c => c.Id == request.CustomerId, ct);
-        if (!customerExists)
-            return BadRequest("Cliente specificato non trovato.");
-
-        var currentStartUtc = request.StartUtc;
-        decimal calculatedTotalPrice = 0;
-        var appointmentItems = new List<AppointmentItem>();
-
-        foreach (var item in request.Items)
+        // Chi prenota: lo staff del salone può prenotare per qualsiasi cliente; il cliente solo per se stesso.
+        var isManager = _currentUser.IsSalonAdminOf(request.SalonId);
+        Guid customerId;
+        if (isManager)
         {
-            var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == item.ServiceId, ct);
-            if (service is null)
-                return BadRequest($"Servizio con ID {item.ServiceId} non trovato.");
-
-            // Se l'operatore non è specificato, seleziona il primo disponibile abilitato
-            Guid chosenOperatorId;
-            if (item.OperatorId.HasValue)
-            {
-                chosenOperatorId = item.OperatorId.Value;
-            }
-            else
-            {
-                var availableOp = await _context.OperatorServices
-                    .Where(os => os.ServiceId == service.Id && os.Operator.SalonId == request.SalonId)
-                    .Select(os => os.OperatorId)
-                    .FirstOrDefaultAsync(ct);
-
-                if (availableOp == Guid.Empty)
-                    return BadRequest($"Nessun operatore disponibile per il servizio '{service.Name}'.");
-
-                chosenOperatorId = availableOp;
-            }
-
-            var opService = await _context.OperatorServices
-                .FirstOrDefaultAsync(os => os.ServiceId == service.Id && os.OperatorId == chosenOperatorId, ct);
-
-            var duration = opService?.CustomDurationMinutes ?? service.DefaultDurationMinutes;
-            var price = opService?.CustomPrice ?? service.DefaultPrice;
-            var endUtc = currentStartUtc.AddMinutes(duration);
-
-            // Verifica collisione su DB per l'operatore
-            var hasOverlap = await _context.AppointmentItems
-                .AnyAsync(ai => ai.OperatorId == chosenOperatorId &&
-                                ai.Appointment.Status != AppointmentStatus.Cancelled &&
-                                ai.Appointment.Status != AppointmentStatus.NoShow &&
-                                ai.StartUtc < endUtc && currentStartUtc < ai.EndUtc, ct);
-
-            if (hasOverlap)
-                return Conflict($"L'operatore non è più disponibile dalle {currentStartUtc:HH:mm} alle {endUtc:HH:mm}.");
-
-            calculatedTotalPrice += price;
-
-            appointmentItems.Add(new AppointmentItem
-            {
-                ServiceId = service.Id,
-                OperatorId = chosenOperatorId,
-                StartUtc = currentStartUtc,
-                EndUtc = endUtc,
-                AppliedPrice = price
-            });
-
-            // L'appuntamento successivo inizia al termine del precedente
-            currentStartUtc = endUtc;
+            customerId = request.CustomerId;
+        }
+        else if (_currentUser.CustomerId is Guid ownCustomerId)
+        {
+            if (request.CustomerId != Guid.Empty && request.CustomerId != ownCustomerId)
+                return Forbid();
+            customerId = ownCustomerId;
+        }
+        else
+        {
+            return Forbid();
         }
 
-        var appointment = new Appointment
+        // Disponibilità, orari, chiusure, assenze, buffer e anti double booking: tutto in IAppointmentBookingService.
+        var result = await _booking.CreateAsync(new BookingCommand(
+            request.SalonId,
+            customerId,
+            request.StartUtc,
+            request.Items.Select(i => new BookingItemInput(i.ServiceId, i.OperatorId)).ToList(),
+            // La caparra la decide solo il salone: un cliente non può impostarla.
+            isManager ? request.DepositAmount : 0m,
+            IsStaffBooking: isManager), ct);
+
+        if (!result.Success)
         {
-            SalonId = request.SalonId,
-            CustomerId = request.CustomerId,
-            Status = AppointmentStatus.Confirmed,
-            TotalPrice = calculatedTotalPrice,
-            DepositAmount = request.DepositAmount,
-            Items = appointmentItems
-        };
+            return result.Failure == BookingFailure.Conflict
+                ? Conflict(result.Message)
+                : BadRequest(result.Message);
+        }
 
-        _context.Appointments.Add(appointment);
-        await _context.SaveChangesAsync(ct);
-
-        return CreatedAtAction(nameof(GetById), new { id = appointment.Id }, new { appointment.Id, appointment.Status, TotalPrice = calculatedTotalPrice });
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = result.AppointmentId },
+            new { Id = result.AppointmentId, result.Status, result.TotalPrice });
     }
 
     // PATCH: api/appointments/{id}/status
@@ -215,9 +206,43 @@ public class AppointmentsController : ControllerBase
         [FromBody] UpdateAppointmentStatusRequest request,
         CancellationToken ct)
     {
-        var appointment = await _context.Appointments.FirstOrDefaultAsync(a => a.Id == id, ct);
+        var appointment = await _context.Appointments
+            .Include(a => a.Items)
+            .FirstOrDefaultAsync(a => a.Id == id, ct);
         if (appointment is null)
             return NotFound("Prenotazione non trovata.");
+
+        // Salone / Admin: qualsiasi stato. Cliente: solo annullare il PROPRIO appuntamento.
+        // Operatore: solo Completato / Non presentato sui PROPRI appuntamenti.
+        if (!_currentUser.IsSalonAdminOf(appointment.SalonId))
+        {
+            var isOwnCustomer = _currentUser.CustomerId is Guid cid && appointment.CustomerId == cid;
+            var myOperatorIds = _currentUser.OperatorIds;
+            var isAssignedOperator = appointment.Items.Any(i => myOperatorIds.Contains(i.OperatorId));
+
+            var allowed = (isOwnCustomer && request.Status == AppointmentStatus.Cancelled)
+                          || (isAssignedOperator && (request.Status == AppointmentStatus.Completed
+                                                     || request.Status == AppointmentStatus.NoShow));
+            if (!allowed)
+                return Forbid();
+
+            if (appointment.Status is AppointmentStatus.Cancelled or AppointmentStatus.Completed or AppointmentStatus.NoShow)
+                return Conflict("L'appuntamento è già concluso o annullato e non può più essere modificato.");
+
+            // RF-CLI-05: il cliente annulla in autonomia solo entro il limite stabilito dal salone.
+            if (isOwnCustomer && request.Status == AppointmentStatus.Cancelled && appointment.Items.Count > 0)
+        {
+                var freeHours = await _context.Salons
+                    .AsNoTracking()
+                    .Where(s => s.Id == appointment.SalonId)
+                    .Select(s => s.FreeCancellationHours)
+                    .FirstAsync(ct);
+
+                var firstStartUtc = appointment.Items.Min(i => i.StartUtc);
+                if (DateTime.UtcNow > firstStartUtc.AddHours(-freeHours))
+                    return Conflict($"L'annullamento online è consentito fino a {freeHours} ore prima dell'appuntamento. Contatta direttamente il salone.");
+            }
+        }
 
         appointment.Status = request.Status;
 
