@@ -1,26 +1,60 @@
 ﻿namespace BeautySalon.Api.Controllers;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using BeautySalon.Api.Auth;
 using BeautySalon.Api.DTOs;
 using BeautySalon.Application.Common.Interfaces;
 using BeautySalon.Domain.Entities;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class OperatorsController : ControllerBase
 {
     private readonly ISalonDbContext _context;
+    private readonly ICurrentUser _currentUser;
 
-    public OperatorsController(ISalonDbContext context)
+    public OperatorsController(ISalonDbContext context, ICurrentUser currentUser)
     {
         _context = context;
+        _currentUser = currentUser;
+    }
+
+    /// <summary>
+    /// Verifica che l'utente possa accedere all'operatore: in lettura basta far parte dello staff del salone,
+    /// in scrittura serve essere SalonAdmin di quel salone (o Admin globale). Null = accesso consentito.
+    /// </summary>
+    private async Task<ActionResult?> CheckOperatorAccessAsync(Guid operatorId, bool write, CancellationToken ct)
+    {
+        var salonId = await _context.Operators
+            .AsNoTracking()
+            .Where(o => o.Id == operatorId)
+            .Select(o => (Guid?)o.SalonId)
+            .FirstOrDefaultAsync(ct);
+
+        if (salonId is null)
+            return NotFound($"Operatore con ID {operatorId} non trovato.");
+
+        var allowed = write ? _currentUser.IsSalonAdminOf(salonId.Value) : _currentUser.IsStaffOf(salonId.Value);
+        return allowed ? null : Forbid();
     }
 
     // GET: api/operators?salonId={guid}
     [HttpGet]
     public async Task<ActionResult<IEnumerable<OperatorResponse>>> GetAll([FromQuery] Guid? salonId, CancellationToken ct)
     {
+        // Email e telefono degli operatori sono visibili solo allo staff del salone.
+        if (salonId.HasValue)
+        {
+            if (!_currentUser.IsStaffOf(salonId.Value)) return Forbid();
+        }
+        else if (!_currentUser.IsAdmin)
+        {
+            return BadRequest("Specificare salonId.");
+        }
+
         var query = _context.Operators.AsNoTracking();
 
         if (salonId.HasValue)
@@ -55,6 +89,8 @@ public class OperatorsController : ControllerBase
         if (op is null)
             return NotFound($"Operatore con ID {id} non trovato.");
 
+        if (!_currentUser.IsStaffOf(op.SalonId)) return Forbid();
+
         return Ok(new OperatorResponse(
             op.Id,
             op.SalonId,
@@ -71,6 +107,11 @@ public class OperatorsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<OperatorResponse>> Create(CreateOperatorRequest request, CancellationToken ct)
     {
+        if (!_currentUser.IsSalonAdminOf(request.SalonId)) return Forbid();
+
+        if (string.IsNullOrWhiteSpace(request.Email))
+            return BadRequest("Email obbligatoria.");
+
         var salonExists = await _context.Salons.AnyAsync(s => s.Id == request.SalonId, ct);
         if (!salonExists)
             return BadRequest("Il salone specificato non esiste.");
@@ -85,13 +126,34 @@ public class OperatorsController : ControllerBase
             SalonId = request.SalonId,
             FirstName = request.FirstName,
             LastName = request.LastName,
-            Email = request.Email,
+            Email = request.Email.Trim().ToLowerInvariant(),
             PhoneNumber = request.PhoneNumber,
             Role = request.Role,
             IsActive = true
         };
 
         _context.Operators.Add(op);
+
+        // RF-AUTH-06: crea/collega l'utente di sistema e assegna il ruolo Operator per questo salone,
+        // così l'operatore può accedere con il proprio account Google e vedere la propria agenda.
+        var operatorEmail = op.Email;
+        var operatorUser = await _context.Users.Include(u => u.UserRoles)
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == operatorEmail, ct);
+        if (operatorUser is null)
+        {
+            operatorUser = new User { Email = operatorEmail, FirstName = request.FirstName, LastName = request.LastName, IsActive = true };
+            _context.Users.Add(operatorUser);
+        }
+        op.UserId = operatorUser.Id;
+
+        var operatorRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == RoleNames.Operator, ct);
+        if (operatorRole is not null &&
+            !operatorUser.UserRoles.Any(ur => ur.RoleId == operatorRole.Id && ur.SalonId == request.SalonId))
+        {
+            // DbSet.Add: se l'utente esiste già (es. è anche cliente) la collezione genererebbe un UPDATE su una riga inesistente
+            _context.UserRoles.Add(new UserRole { UserId = operatorUser.Id, RoleId = operatorRole.Id, SalonId = request.SalonId });
+        }
+
         await _context.SaveChangesAsync(ct);
 
         var response = new OperatorResponse(
@@ -116,6 +178,8 @@ public class OperatorsController : ControllerBase
         if (op is null)
             return NotFound($"Operatore con ID {id} non trovato.");
 
+        if (!_currentUser.IsSalonAdminOf(op.SalonId)) return Forbid();
+
         op.FirstName = request.FirstName;
         op.LastName = request.LastName;
         op.PhoneNumber = request.PhoneNumber;
@@ -130,6 +194,9 @@ public class OperatorsController : ControllerBase
     [HttpGet("{id:guid}/schedules")]
     public async Task<ActionResult<IEnumerable<WorkingScheduleDto>>> GetSchedules(Guid id, CancellationToken ct)
     {
+        var denied = await CheckOperatorAccessAsync(id, write: false, ct);
+        if (denied is not null) return denied;
+
         var schedules = await _context.WorkingSchedules
             .AsNoTracking()
             .Where(ws => ws.OperatorId == id)
@@ -150,6 +217,9 @@ public class OperatorsController : ControllerBase
     [HttpPut("{id:guid}/schedules")]
     public async Task<IActionResult> SetSchedules(Guid id, SetWorkingSchedulesRequest request, CancellationToken ct)
     {
+        var denied = await CheckOperatorAccessAsync(id, write: true, ct);
+        if (denied is not null) return denied;
+
         var operatorExists = await _context.Operators.AnyAsync(o => o.Id == id, ct);
         if (!operatorExists)
             return NotFound($"Operatore con ID {id} non trovato.");
@@ -182,6 +252,9 @@ public class OperatorsController : ControllerBase
     [HttpGet("{id:guid}/absences")]
     public async Task<ActionResult<IEnumerable<OperatorAbsence>>> GetAbsences(Guid id, CancellationToken ct)
     {
+        var denied = await CheckOperatorAccessAsync(id, write: false, ct);
+        if (denied is not null) return denied;
+
         var absences = await _context.OperatorAbsences
             .AsNoTracking()
             .Where(a => a.OperatorId == id)
@@ -195,6 +268,9 @@ public class OperatorsController : ControllerBase
     [HttpPost("{id:guid}/absences")]
     public async Task<IActionResult> AddAbsence(Guid id, CreateAbsenceRequest request, CancellationToken ct)
     {
+        var denied = await CheckOperatorAccessAsync(id, write: true, ct);
+        if (denied is not null) return denied;
+
         var operatorExists = await _context.Operators.AnyAsync(o => o.Id == id, ct);
         if (!operatorExists)
             return NotFound($"Operatore con ID {id} non trovato.");
@@ -221,6 +297,9 @@ public class OperatorsController : ControllerBase
     [HttpDelete("{id:guid}/absences/{absenceId:guid}")]
     public async Task<IActionResult> DeleteAbsence(Guid id, Guid absenceId, CancellationToken ct)
     {
+        var denied = await CheckOperatorAccessAsync(id, write: true, ct);
+        if (denied is not null) return denied;
+
         var absence = await _context.OperatorAbsences
             .FirstOrDefaultAsync(a => a.Id == absenceId && a.OperatorId == id, ct);
 

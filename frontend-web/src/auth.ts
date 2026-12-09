@@ -1,63 +1,76 @@
-﻿import NextAuth from "next-auth";
+import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import crypto from "crypto";
+import { signBackendJwt } from "@/lib/backend-jwt";
 import { syncUserProfile } from "@/lib/api-client";
+import type { AppRole, UserRoleAssignment } from "@/types/auth";
 
-function signBackendJwt(payload: Record<string, unknown>): string {
-    const secret = process.env.AUTH_SECRET || "dev-fallback-secret-key-at-least-32-chars-long!";
-    const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
-    const now = Math.floor(Date.now() / 1000);
-    const body = Buffer.from(
-        JSON.stringify({
-            ...payload,
-            iss: "beauty-salon-frontend",
-            aud: "beauty-salon-api",
-            iat: now,
-            exp: now + 60 * 60 * 24, // 24 ore
-        })
-    ).toString("base64url");
+// Ogni quanto si rilegge il profilo/ruoli dal backend (un cambio di ruolo vale entro questo intervallo)
+const PROFILE_REFRESH_SECONDS = 5 * 60;
+// Il token API viene rigenerato quando mancano meno di questi secondi alla scadenza
+const TOKEN_REFRESH_MARGIN_SECONDS = 5 * 60;
 
-    const signature = crypto
-        .createHmac("sha256", secret)
-        .update(`${header}.${body}`)
-        .digest("base64url");
+const ROLE_PRIORITY: AppRole[] = ["Admin", "SalonAdmin", "Operator", "Customer"];
 
-    return `${header}.${body}.${signature}`;
+function pickMainRole(roles: UserRoleAssignment[]): string {
+    for (const r of ROLE_PRIORITY) {
+        if (roles.some((x) => x.roleName === r)) return r;
+    }
+    return "Customer";
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
     providers: [Google],
+    session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 7 },
+    pages: { signIn: "/login" },
     callbacks: {
-        async jwt({ token, user }) {
-            if (token.email) {
-                const nameParts = (token.name || user?.name || "").split(" ");
-                const firstName = nameParts[0] || "";
-                const lastName = nameParts.slice(1).join(" ") || "";
+        async jwt({ token, user, profile, trigger }) {
+            if (!token.email) return token;
 
-                const profile = await syncUserProfile(token.email, firstName, lastName);
-                if (profile) {
-                    token.id = profile.id;
-                    token.roles = profile.roles;
-                    token.role = profile.roles?.[0]?.roleName || "Customer";
-                } else {
-                    token.roles = [{ roleName: "Customer", salonId: null }];
-                    token.role = "Customer";
-                }
+            const now = Math.floor(Date.now() / 1000);
 
-                const roleNames = (token.roles as Array<{ roleName: string }>).map((r) => r.roleName);
-                token.accessToken = signBackendJwt({
-                    sub: (token.id as string) || token.email,
-                    email: token.email,
-                    role: roleNames,
-                });
+            // 1. Token per l'API: breve durata, rigenerato in automatico
+            if (!token.accessToken || !token.accessTokenExp || token.accessTokenExp - now < TOKEN_REFRESH_MARGIN_SECONDS) {
+                const signed = signBackendJwt({ email: token.email, name: token.name });
+                token.accessToken = signed.token;
+                token.accessTokenExp = signed.exp;
             }
+
+            // 2. Profilo e ruoli dal backend: al login, su richiesta e poi periodicamente (non a ogni chiamata)
+            const mustSync =
+                !!user ||
+                trigger === "update" ||
+                !token.profileSyncedAt ||
+                now - token.profileSyncedAt > PROFILE_REFRESH_SECONDS;
+
+            if (mustSync) {
+                const fullName = (token.name || user?.name || "").trim();
+                const parts = fullName.split(" ");
+                const firstName = (profile?.given_name as string | undefined) ?? (parts[0] || "");
+                const lastName = (profile?.family_name as string | undefined) ?? (parts.slice(1).join(" ") || "");
+
+                const synced = await syncUserProfile(token.accessToken as string, firstName, lastName);
+                if (synced) {
+                    token.id = synced.id;
+                    token.roles = synced.roles ?? [];
+                    token.role = pickMainRole(token.roles);
+                    token.blocked = synced.isActive === false;
+                    token.profileSyncedAt = now;
+                } else if (!token.roles) {
+                    // Backend non raggiungibile al primo accesso: nessun permesso finché non si riesce a sincronizzare.
+                    token.roles = [];
+                    token.role = "Customer";
+                    token.blocked = false;
+                }
+            }
+
             return token;
         },
         async session({ session, token }) {
             if (session.user) {
                 session.user.id = (token.id as string) || "";
-                session.user.roles = (token.roles as any) || [];
+                session.user.roles = token.roles ?? [];
                 session.user.role = (token.role as string) || "Customer";
+                session.user.blocked = token.blocked === true;
             }
             session.accessToken = (token.accessToken as string) || "";
             return session;

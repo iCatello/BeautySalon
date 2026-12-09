@@ -9,6 +9,20 @@ echo.
 
 cd /d "%~dp0\.."
 
+if not exist ".env" (
+    echo [ERRORE] File .env mancante nella root del progetto.
+    echo Esegui prima beauty_salon_scripts\0_init_env.bat per generare i segreti.
+    pause
+    exit /b 1
+)
+if not exist "frontend-web\.env.local" (
+    echo [ERRORE] File frontend-web\.env.local mancante.
+    echo Copia frontend-web\.env.local.example e compila AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET.
+    pause
+    exit /b 1
+)
+
+
 set COMPOSE_CMD=
 where podman >nul 2>nul
 if %ERRORLEVEL% equ 0 (

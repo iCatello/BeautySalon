@@ -7,7 +7,9 @@ public record CreateServiceRequest(
     decimal DefaultPrice,
     int DefaultDurationMinutes,
     int ProcessingTimeMinutes = 0,
-    int BufferTimeMinutes = 0
+    int BufferTimeMinutes = 0,
+    string? Category = null,
+    int SortOrder = 0
 );
 
 public record UpdateServiceRequest(
@@ -16,7 +18,10 @@ public record UpdateServiceRequest(
     decimal DefaultPrice,
     int DefaultDurationMinutes,
     int ProcessingTimeMinutes,
-    int BufferTimeMinutes
+    int BufferTimeMinutes,
+    bool IsActive = true,
+    string? Category = null,
+    int SortOrder = 0
 );
 
 public record ServiceResponse(
@@ -27,7 +32,10 @@ public record ServiceResponse(
     decimal DefaultPrice,
     int DefaultDurationMinutes,
     int ProcessingTimeMinutes,
-    int BufferTimeMinutes
+    int BufferTimeMinutes,
+    bool IsActive = true,
+    string? Category = null,
+    int SortOrder = 0
 );
 
 public record AssignOperatorServiceRequest(

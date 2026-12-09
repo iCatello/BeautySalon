@@ -24,7 +24,7 @@ export default async function DashboardPage() {
                     Benvenuto, {session.user.name || session.user.email}
                 </h1>
                 <p className="text-sm text-slate-500">
-                    Pannello principale: seleziona l'area a cui desideri accedere.
+                    Pannello principale: seleziona l&apos;area a cui desideri accedere.
                 </p>
             </div>
 

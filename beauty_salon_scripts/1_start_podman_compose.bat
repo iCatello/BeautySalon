@@ -10,6 +10,20 @@ echo.
 REM Posizionamento nella root del progetto
 cd /d "%~dp0\.."
 
+if not exist ".env" (
+    echo [ERRORE] File .env mancante nella root del progetto.
+    echo Esegui prima beauty_salon_scripts\0_init_env.bat per generare i segreti.
+    pause
+    exit /b 1
+)
+if not exist "frontend-web\.env.local" (
+    echo [ERRORE] File frontend-web\.env.local mancante.
+    echo Copia frontend-web\.env.local.example e compila AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET.
+    pause
+    exit /b 1
+)
+
+
 REM Verifica comando compose disponibile
 set COMPOSE_CMD=
 where podman >nul 2>nul
@@ -58,6 +72,7 @@ echo   - Frontend: http://localhost:3000
 echo   - Backend API: http://localhost:8085
 echo   - Swagger API: http://localhost:8085/swagger
 echo   - PostgreSQL: localhost:5432 [DB: salon_db]
+echo   - Primo accesso Admin: login Google con l'email ADMIN_EMAIL del file .env
 echo ========================================================
 echo.
 pause

@@ -5,7 +5,7 @@ export interface UserProfile {
     email: string;
     firstName: string;
     lastName: string;
-    salonId: string | null;
+    phoneNumber?: string | null;
     isActive: boolean;
     roles: UserRoleAssignment[];
 }

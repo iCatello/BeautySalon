@@ -3,6 +3,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using BeautySalon.Application.Common.Interfaces;
+using BeautySalon.Api.Auth;
 using BeautySalon.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,10 +14,12 @@ using Microsoft.EntityFrameworkCore;
 public class SalonsController : ControllerBase
 {
     private readonly ISalonDbContext _context;
+    private readonly ICurrentUser _currentUser;
 
-    public SalonsController(ISalonDbContext context)
+    public SalonsController(ISalonDbContext context, ICurrentUser currentUser)
     {
         _context = context;
+        _currentUser = currentUser;
     }
 
     public record CreateSalonRequest(string Name, string Address, string City, string? PhoneNumber, string? Email, string? Description);
@@ -75,7 +78,26 @@ public class SalonsController : ControllerBase
             })
             .FirstOrDefaultAsync(ct);
 
-        return salon is null ? NotFound() : Ok(salon);
+        if (salon is null) return NotFound();
+
+        // Il codice di invito (QR) è visibile solo a chi gestisce il salone.
+        return Ok(new
+        {
+            salon.Id,
+            salon.Name,
+            salon.Address,
+            salon.City,
+            salon.PhoneNumber,
+            salon.Email,
+            salon.Description,
+            salon.TimeZoneId,
+            salon.IsActive,
+            JoinCode = _currentUser.IsSalonAdminOf(salon.Id) ? salon.JoinCode : null,
+            salon.MinAdvanceMinutes,
+            salon.MaxAdvanceDays,
+            salon.FreeCancellationHours,
+            salon.SlotIntervalMinutes
+        });
     }
 
     [HttpPost]
@@ -104,6 +126,7 @@ public class SalonsController : ControllerBase
     [Authorize(Policy = "SalonAdminOrAdmin")]
     public async Task<IActionResult> UpdateSalon(Guid id, [FromBody] UpdateSalonRequest request, CancellationToken ct)
     {
+        if (!_currentUser.IsSalonAdminOf(id)) return Forbid();
         var salon = await _context.Salons.FindAsync(new object[] { id }, ct);
         if (salon is null) return NotFound();
 
@@ -141,6 +164,7 @@ public class SalonsController : ControllerBase
     [Authorize(Policy = "SalonAdminOrAdmin")]
     public async Task<IActionResult> UpdateOpeningHours(Guid id, [FromBody] List<OpeningHourItem> items, CancellationToken ct)
     {
+        if (!_currentUser.IsSalonAdminOf(id)) return Forbid();
         var existing = await _context.SalonOpeningHours.Where(h => h.SalonId == id).ToListAsync(ct);
         _context.SalonOpeningHours.RemoveRange(existing);
 
@@ -179,6 +203,7 @@ public class SalonsController : ControllerBase
     [Authorize(Policy = "SalonAdminOrAdmin")]
     public async Task<IActionResult> AddClosure(Guid id, [FromBody] CreateClosureRequest request, CancellationToken ct)
     {
+        if (!_currentUser.IsSalonAdminOf(id)) return Forbid();
         var closure = new SalonClosure
         {
             SalonId = id,
@@ -197,6 +222,7 @@ public class SalonsController : ControllerBase
     [Authorize(Policy = "SalonAdminOrAdmin")]
     public async Task<IActionResult> DeleteClosure(Guid id, Guid closureId, CancellationToken ct)
     {
+        if (!_currentUser.IsSalonAdminOf(id)) return Forbid();
         var closure = await _context.SalonClosures.FirstOrDefaultAsync(c => c.Id == closureId && c.SalonId == id, ct);
         if (closure is null) return NotFound();
 
@@ -209,6 +235,7 @@ public class SalonsController : ControllerBase
     [Authorize(Policy = "SalonAdminOrAdmin")]
     public async Task<IActionResult> RegenerateQrCode(Guid id, CancellationToken ct)
     {
+        if (!_currentUser.IsSalonAdminOf(id)) return Forbid();
         var salon = await _context.Salons.FindAsync(new object[] { id }, ct);
         if (salon is null) return NotFound();
 

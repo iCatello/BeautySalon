@@ -1,0 +1,22 @@
+# --- Segreti: non committare mai ---
+.env
+.env.*
+!.env.example
+!.env.local.example
+**/appsettings.Local.json
+**/secrets.json
+
+# --- Output di build / IDE ---
+**/bin/
+**/obj/
+.vs/
+**/.vs/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+
+# --- Node ---
+node_modules/
+.next/
+*.tsbuildinfo

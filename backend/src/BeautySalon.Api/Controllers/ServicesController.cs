@@ -1,5 +1,6 @@
 ﻿namespace BeautySalon.Api.Controllers;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BeautySalon.Api.DTOs;
@@ -8,28 +9,54 @@ using BeautySalon.Domain.Entities;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ServicesController : ControllerBase
 {
     private readonly ISalonDbContext _context;
+    private readonly ICurrentUser _currentUser;
 
-    public ServicesController(ISalonDbContext context)
+    public ServicesController(ISalonDbContext context, ICurrentUser currentUser)
     {
         _context = context;
+        _currentUser = currentUser;
+    }
+
+    /// <summary>Solo SalonAdmin del salone proprietario del servizio (o Admin globale). Null = consentito.</summary>
+    private async Task<ActionResult?> CheckServiceManagerAsync(Guid serviceId, CancellationToken ct)
+    {
+        var salonId = await _context.Services
+            .AsNoTracking()
+            .Where(s => s.Id == serviceId)
+            .Select(s => (Guid?)s.SalonId)
+            .FirstOrDefaultAsync(ct);
+
+        if (salonId is null)
+            return NotFound($"Servizio con ID {serviceId} non trovato.");
+
+        return _currentUser.IsSalonAdminOf(salonId.Value) ? null : Forbid();
     }
 
     // GET: api/services?salonId={guid}
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ServiceResponse>>> GetAll([FromQuery] Guid? salonId, CancellationToken ct)
     {
+        // Il listino di un salone è consultabile da ogni utente autenticato; l'elenco globale solo dall'Admin.
+        if (!salonId.HasValue && !_currentUser.IsAdmin)
+            return BadRequest("Specificare salonId.");
+
         var query = _context.Services.AsNoTracking();
 
         if (salonId.HasValue)
         {
             query = query.Where(s => s.SalonId == salonId.Value);
+
+            // I servizi disattivati sono visibili solo allo staff del salone.
+            if (!_currentUser.IsStaffOf(salonId.Value))
+                query = query.Where(s => s.IsActive);
         }
 
         var services = await query
-            .OrderBy(s => s.Name)
+            .OrderBy(s => s.SortOrder).ThenBy(s => s.Name)
             .Select(s => new ServiceResponse(
                 s.Id,
                 s.SalonId,
@@ -38,7 +65,10 @@ public class ServicesController : ControllerBase
                 s.DefaultPrice,
                 s.DefaultDurationMinutes,
                 s.ProcessingTimeMinutes,
-                s.BufferTimeMinutes
+                s.BufferTimeMinutes,
+                s.IsActive,
+                s.Category,
+                s.SortOrder
             ))
             .ToListAsync(ct);
 
@@ -53,7 +83,7 @@ public class ServicesController : ControllerBase
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == id, ct);
 
-        if (service is null)
+        if (service is null || (!service.IsActive && !_currentUser.IsStaffOf(service.SalonId)))
             return NotFound($"Servizio con ID {id} non trovato.");
 
         return Ok(new ServiceResponse(
@@ -64,7 +94,10 @@ public class ServicesController : ControllerBase
             service.DefaultPrice,
             service.DefaultDurationMinutes,
             service.ProcessingTimeMinutes,
-            service.BufferTimeMinutes
+            service.BufferTimeMinutes,
+            service.IsActive,
+            service.Category,
+            service.SortOrder
         ));
     }
 
@@ -72,6 +105,8 @@ public class ServicesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ServiceResponse>> Create(CreateServiceRequest request, CancellationToken ct)
     {
+        if (!_currentUser.IsSalonAdminOf(request.SalonId)) return Forbid();
+
         var salonExists = await _context.Salons.AnyAsync(s => s.Id == request.SalonId, ct);
         if (!salonExists)
             return BadRequest("Il salone specificato non esiste.");
@@ -90,7 +125,9 @@ public class ServicesController : ControllerBase
             DefaultPrice = request.DefaultPrice,
             DefaultDurationMinutes = request.DefaultDurationMinutes,
             ProcessingTimeMinutes = request.ProcessingTimeMinutes,
-            BufferTimeMinutes = request.BufferTimeMinutes
+            BufferTimeMinutes = request.BufferTimeMinutes,
+            Category = request.Category,
+            SortOrder = request.SortOrder
         };
 
         _context.Services.Add(service);
@@ -104,7 +141,10 @@ public class ServicesController : ControllerBase
             service.DefaultPrice,
             service.DefaultDurationMinutes,
             service.ProcessingTimeMinutes,
-            service.BufferTimeMinutes
+            service.BufferTimeMinutes,
+            service.IsActive,
+            service.Category,
+            service.SortOrder
         );
 
         return CreatedAtAction(nameof(GetById), new { id = service.Id }, response);
@@ -114,6 +154,9 @@ public class ServicesController : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, UpdateServiceRequest request, CancellationToken ct)
     {
+        var denied = await CheckServiceManagerAsync(id, ct);
+        if (denied is not null) return denied;
+
         var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
         if (service is null)
             return NotFound($"Servizio con ID {id} non trovato.");
@@ -127,6 +170,9 @@ public class ServicesController : ControllerBase
         service.DefaultDurationMinutes = request.DefaultDurationMinutes;
         service.ProcessingTimeMinutes = request.ProcessingTimeMinutes;
         service.BufferTimeMinutes = request.BufferTimeMinutes;
+        service.IsActive = request.IsActive;
+        service.Category = request.Category;
+        service.SortOrder = request.SortOrder;
 
         await _context.SaveChangesAsync(ct);
         return NoContent();
@@ -136,16 +182,32 @@ public class ServicesController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
+        var denied = await CheckServiceManagerAsync(id, ct);
+        if (denied is not null) return denied;
+
         var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
         if (service is null)
             return NotFound($"Servizio con ID {id} non trovato.");
 
-        // Verifica che non sia usato in appuntamenti attivi
+        // Prenotazioni future ancora attive: il servizio non si può togliere
         var hasActiveAppointments = await _context.AppointmentItems
-            .AnyAsync(ai => ai.ServiceId == id && ai.Appointment.Status != Domain.Common.Enums.AppointmentStatus.Cancelled, ct);
+            .AnyAsync(ai => ai.ServiceId == id
+                            && ai.EndUtc > DateTime.UtcNow
+                            && (ai.Appointment.Status == Domain.Common.Enums.AppointmentStatus.Confirmed
+                                || ai.Appointment.Status == Domain.Common.Enums.AppointmentStatus.Draft), ct);
 
         if (hasActiveAppointments)
-            return Conflict("Impossibile eliminare il servizio: esistono prenotazioni attive associate.");
+            return Conflict("Impossibile eliminare il servizio: esistono prenotazioni future associate. Annullale o spostale prima.");
+
+        // Con storico (anche concluso o annullato) il vincolo del database impedisce l'eliminazione:
+        // il servizio viene solo disattivato e non è più prenotabile.
+        var hasHistory = await _context.AppointmentItems.AnyAsync(ai => ai.ServiceId == id, ct);
+        if (hasHistory)
+        {
+            service.IsActive = false;
+            await _context.SaveChangesAsync(ct);
+            return Ok(new { deactivated = true, message = "Il servizio ha uno storico: è stato disattivato invece di essere eliminato." });
+        }
 
         _context.Services.Remove(service);
         await _context.SaveChangesAsync(ct);
@@ -156,6 +218,9 @@ public class ServicesController : ControllerBase
     [HttpPost("{id:guid}/operators")]
     public async Task<ActionResult<OperatorServiceResponse>> AssignOperator(Guid id, AssignOperatorServiceRequest request, CancellationToken ct)
     {
+        var denied = await CheckServiceManagerAsync(id, ct);
+        if (denied is not null) return denied;
+
         var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
         if (service is null)
             return NotFound($"Servizio con ID {id} non trovato.");
@@ -230,6 +295,9 @@ public class ServicesController : ControllerBase
     [HttpDelete("{id:guid}/operators/{operatorId:guid}")]
     public async Task<IActionResult> RemoveOperator(Guid id, Guid operatorId, CancellationToken ct)
     {
+        var denied = await CheckServiceManagerAsync(id, ct);
+        if (denied is not null) return denied;
+
         var link = await _context.OperatorServices
             .FirstOrDefaultAsync(os => os.ServiceId == id && os.OperatorId == operatorId, ct);
 

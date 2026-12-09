@@ -3,6 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>beauty-salon-api-3f6c1d7e-9b2a-4c1e-8a55-0d2f7a6b9e41</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

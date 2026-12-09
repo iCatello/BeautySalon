@@ -2,6 +2,8 @@
 
 using BeautySalon.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 public interface ISalonDbContext
 {
@@ -20,6 +22,9 @@ public interface ISalonDbContext
     DbSet<UserRole> UserRoles { get; }
     DbSet<SalonOpeningHour> SalonOpeningHours { get; }
     DbSet<SalonClosure> SalonClosures { get; }
+
+    DatabaseFacade Database { get; }
+    ChangeTracker ChangeTracker { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

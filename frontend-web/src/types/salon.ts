@@ -1,7 +1,9 @@
 export interface CustomerSalon {
     salonId: string;
-    salonName: string;
+    name: string;
     address: string;
     city: string;
     phoneNumber?: string;
+    isFavorite: boolean;
+    joinedAt: string;
 }

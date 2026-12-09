@@ -26,7 +26,7 @@ public class GetCustomerSalonsByEmailQueryHandler
 
         return await _context.CustomerSalons
             .AsNoTracking()
-            .Where(cs => cs.Customer.Email.ToLower() == normalizedEmail)
+            .Where(cs => cs.Customer.Email != null && cs.Customer.Email.ToLower() == normalizedEmail)
             .OrderByDescending(cs => cs.IsFavorite)
             .ThenBy(cs => cs.Salon.Name)
             .Select(cs => new CustomerSalonDto
@@ -34,9 +34,10 @@ public class GetCustomerSalonsByEmailQueryHandler
                 SalonId = cs.SalonId,
                 Name = cs.Salon.Name,
                 Address = cs.Salon.Address,
+                City = cs.Salon.City,
                 PhoneNumber = cs.Salon.PhoneNumber,
-                IsFavorite = cs.IsFavorite
-               
+                IsFavorite = cs.IsFavorite,
+                JoinedAt = cs.JoinedAtUtc
             })
             .ToListAsync(cancellationToken);
     }

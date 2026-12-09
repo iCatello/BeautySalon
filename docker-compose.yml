@@ -1,3 +1,5 @@
+# I valori sensibili NON stanno più in questo file: leggili da .env (vedi .env.example).
+# Per generare .env con segreti casuali: beauty_salon_scripts\0_init_env.bat
 services:
   postgres:
     image: postgres:16-alpine
@@ -6,9 +8,10 @@ services:
     environment:
       POSTGRES_DB: salon_db
       POSTGRES_USER: salon_user
-      POSTGRES_PASSWORD: SuperSecretPassword2026!
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Imposta POSTGRES_PASSWORD nel file .env (vedi .env.example)}
     ports:
-      - "5432:5432"
+      # Esposto solo sul computer locale, non sulla rete
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -24,10 +27,23 @@ services:
     container_name: beauty-salon-backend
     restart: unless-stopped
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__Database=Host=postgres;Port=5432;Database=salon_db;Username=salon_user;Password=SuperSecretPassword2026!
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Development}
+      - ConnectionStrings__Database=Host=postgres;Port=5432;Database=salon_db;Username=salon_user;Password=${POSTGRES_PASSWORD:?Imposta POSTGRES_PASSWORD nel file .env}
+      # Segreto con cui l'API verifica i token firmati dal frontend (deve coincidere con BACKEND_JWT_SECRET del frontend)
+      - Jwt__Secret=${JWT_SECRET:?Imposta JWT_SECRET nel file .env (almeno 32 caratteri)}
+      - Jwt__Issuer=beauty-salon-frontend
+      - Jwt__Audience=beauty-salon-api
+      - Cors__AllowedOrigins__0=${FRONTEND_URL:-http://localhost:3000}
+      # Email (account Google) del primo amministratore: viene creato all'avvio
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+      # Accesso da app mobile: client ID ammessi come destinatari degli ID token (vuoti = provider disattivato)
+      - Auth__Google__ClientIds__0=${GOOGLE_WEB_CLIENT_ID:-}
+      - Auth__Google__ClientIds__1=${GOOGLE_IOS_CLIENT_ID:-}
+      - Auth__Google__ClientIds__2=${GOOGLE_ANDROID_CLIENT_ID:-}
+      - Auth__Apple__ClientIds__0=${APPLE_BUNDLE_ID:-}
     ports:
-      - "8085:8080"
+      # 127.0.0.1 = raggiungibile solo dal computer. Per provare l'app su un telefono fisico: API_BIND=0.0.0.0 (solo su reti fidate)
+      - "${API_BIND:-127.0.0.1}:8085:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,10 +58,11 @@ services:
       - ./frontend-web/.env.local
     environment:
       - NODE_ENV=production
-      - NEXTAUTH_URL=http://localhost:3000
+      - NEXTAUTH_URL=${FRONTEND_URL:-http://localhost:3000}
       - AUTH_TRUST_HOST=true
       - NEXT_PUBLIC_API_URL=http://localhost:8085/api
       - INTERNAL_API_URL=http://backend:8080/api
+      - BACKEND_JWT_SECRET=${JWT_SECRET:?Imposta JWT_SECRET nel file .env}
     ports:
       - "3000:3000"
     depends_on:
