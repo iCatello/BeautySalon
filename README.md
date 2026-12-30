@@ -91,7 +91,12 @@ beauty_salon_scripts\5_primo_avvio.bat      :: prepara le impostazioni, avvia da
 beauty_salon_scripts\6_avvia_app_mobile.bat :: prepara e avvia l'app mobile (Expo)
 beauty_salon_scripts\7_stato_servizi.bat    :: stato di container, API e sito
 beauty_salon_scripts\8_ferma_servizi.bat    :: ferma i servizi mantenendo i dati
+beauty_salon_scripts\9_carica_dati_iniziali.bat :: carica salone, operatori e servizi di partenza da dati_iniziali.json
+beauty_salon_scripts\10_backup_database.bat / 11_ripristina_database.bat :: backup e ripristino
+beauty_salon_scripts\12_diagnostica.bat   :: raccoglie le informazioni per capire perche' qualcosa non parte
 ```
+
+Amministrazione globale, caricamento dati e manutenzione: [`documentazione/PRIMO_CARICAMENTO_E_MANUTENZIONE.md`](documentazione/PRIMO_CARICAMENTO_E_MANUTENZIONE.md).
 
 Installazione delle modifiche passo passo: [`documentazione/GUIDA_INSTALLAZIONE_PASSO_PASSO.md`](documentazione/GUIDA_INSTALLAZIONE_PASSO_PASSO.md).
 

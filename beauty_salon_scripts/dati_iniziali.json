@@ -1,0 +1,93 @@
+{
+  "_istruzioni": [
+    "Modifica questo file PRIMA di lanciare 9_carica_dati_iniziali.bat: nome del salone, indirizzo, operatori (con la loro vera email Google), orari, prezzi.",
+    "Giorni: lunedi, martedi, mercoledi, giovedi, venerdi, sabato, domenica. Orari nel formato HH:mm.",
+    "Il salone viene riconosciuto dal NOME, gli operatori dall'EMAIL, i servizi dal NOME: rilanciando lo script non si creano doppioni.",
+    "Se il salone esiste gia', orari e impostazioni NON vengono toccati (si aggiunge solo cio' che manca).",
+    "Gli esempi qui sotto sono inventati: sostituiscili con i tuoi dati reali."
+  ],
+
+  "salone": {
+    "nome": "Il Mio Salone",
+    "indirizzo": "Via Roma 1",
+    "citta": "Lecce",
+    "telefono": "0832 000000",
+    "email": "info@ilmiosalone.it",
+    "descrizione": "Parrucchiere ed estetica.",
+    "preavvisoMinimoMinuti": 60,
+    "prenotabileFinoAGiorni": 60,
+    "annullamentoGratuitoOre": 24,
+    "intervalloOrariMinuti": 15
+  },
+
+  "orariApertura": [
+    { "giorno": "martedi",   "apertura": "09:00", "chiusura": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+    { "giorno": "mercoledi", "apertura": "09:00", "chiusura": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+    { "giorno": "giovedi",   "apertura": "09:00", "chiusura": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+    { "giorno": "venerdi",   "apertura": "09:00", "chiusura": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+    { "giorno": "sabato",    "apertura": "09:00", "chiusura": "18:00" }
+  ],
+
+  "chiusure": [
+    { "dal": "2027-01-01", "al": "2027-01-01", "motivo": "Capodanno",               "ognAnno": true },
+    { "dal": "2027-01-06", "al": "2027-01-06", "motivo": "Epifania",                "ognAnno": true },
+    { "dal": "2027-04-25", "al": "2027-04-25", "motivo": "Festa della Liberazione", "ognAnno": true },
+    { "dal": "2027-05-01", "al": "2027-05-01", "motivo": "Festa dei lavoratori",    "ognAnno": true },
+    { "dal": "2027-06-02", "al": "2027-06-02", "motivo": "Festa della Repubblica",  "ognAnno": true },
+    { "dal": "2027-08-15", "al": "2027-08-15", "motivo": "Ferragosto",              "ognAnno": true },
+    { "dal": "2027-11-01", "al": "2027-11-01", "motivo": "Ognissanti",              "ognAnno": true },
+    { "dal": "2027-12-08", "al": "2027-12-08", "motivo": "Immacolata",              "ognAnno": true },
+    { "dal": "2027-12-25", "al": "2027-12-26", "motivo": "Natale e Santo Stefano",  "ognAnno": true }
+  ],
+
+  "operatori": [
+    {
+      "nome": "Giulia", "cognome": "Rossi",
+      "email": "giulia.rossi@example.com", "telefono": "", "ruolo": "Senior",
+      "turni": [
+        { "giorno": "martedi",   "da": "09:00", "a": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+        { "giorno": "mercoledi", "da": "09:00", "a": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+        { "giorno": "giovedi",   "da": "09:00", "a": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+        { "giorno": "venerdi",   "da": "09:00", "a": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+        { "giorno": "sabato",    "da": "09:00", "a": "18:00" }
+      ]
+    },
+    {
+      "nome": "Sara", "cognome": "Bianchi",
+      "email": "sara.bianchi@example.com", "telefono": "", "ruolo": "Staff",
+      "turni": [
+        { "giorno": "martedi",   "da": "09:00", "a": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+        { "giorno": "mercoledi", "da": "09:00", "a": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+        { "giorno": "giovedi",   "da": "09:00", "a": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+        { "giorno": "venerdi",   "da": "09:00", "a": "19:00", "pausaDa": "13:00", "pausaA": "15:00" },
+        { "giorno": "sabato",    "da": "09:00", "a": "13:00" }
+      ]
+    }
+  ],
+
+  "_nota_servizi": "'operatori': \"tutti\" oppure un elenco di email. 'posaMinuti' e' la parte della durata in cui l'operatore e' libero (es. colore in posa). 'riordinoMinuti' e' il tempo di riordino dopo il cliente.",
+
+  "servizi": [
+    { "nome": "Taglio donna",               "categoria": "Capelli",      "prezzo": 35, "durataMinuti": 45,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["giulia.rossi@example.com"] },
+    { "nome": "Taglio uomo",                "categoria": "Capelli",      "prezzo": 18, "durataMinuti": 30,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["giulia.rossi@example.com"] },
+    { "nome": "Piega",                      "categoria": "Capelli",      "prezzo": 20, "durataMinuti": 30,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["giulia.rossi@example.com"] },
+    { "nome": "Colore ricrescita",          "categoria": "Capelli",      "prezzo": 55, "durataMinuti": 90,  "posaMinuti": 35, "riordinoMinuti": 5,  "operatori": ["giulia.rossi@example.com"] },
+    { "nome": "Colpi di sole",              "categoria": "Capelli",      "prezzo": 80, "durataMinuti": 120, "posaMinuti": 40, "riordinoMinuti": 5,  "operatori": ["giulia.rossi@example.com"] },
+    { "nome": "Trattamento ristrutturante", "categoria": "Capelli",      "prezzo": 25, "durataMinuti": 30,  "posaMinuti": 10, "riordinoMinuti": 5,  "operatori": "tutti" },
+    { "nome": "Barba",                      "categoria": "Capelli",      "prezzo": 10, "durataMinuti": 20,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["giulia.rossi@example.com"] },
+
+    { "nome": "Manicure",                   "categoria": "Mani e piedi", "prezzo": 22, "durataMinuti": 40,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["sara.bianchi@example.com"] },
+    { "nome": "Smalto semipermanente mani", "categoria": "Mani e piedi", "prezzo": 30, "durataMinuti": 60,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["sara.bianchi@example.com"] },
+    { "nome": "Pedicure",                   "categoria": "Mani e piedi", "prezzo": 35, "durataMinuti": 60,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["sara.bianchi@example.com"] },
+
+    { "nome": "Pulizia viso",               "categoria": "Viso",         "prezzo": 45, "durataMinuti": 60,  "posaMinuti": 15, "riordinoMinuti": 5,  "operatori": ["sara.bianchi@example.com"] },
+    { "nome": "Trucco",                     "categoria": "Viso",         "prezzo": 30, "durataMinuti": 40,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": "tutti" },
+
+    { "nome": "Ceretta gambe intere",       "categoria": "Epilazione",   "prezzo": 28, "durataMinuti": 40,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["sara.bianchi@example.com"] },
+    { "nome": "Ceretta inguine",            "categoria": "Epilazione",   "prezzo": 15, "durataMinuti": 20,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": ["sara.bianchi@example.com"] },
+    { "nome": "Ceretta sopracciglia",       "categoria": "Epilazione",   "prezzo": 8,  "durataMinuti": 15,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": "tutti" },
+
+    { "nome": "Massaggio rilassante",       "categoria": "Benessere",    "prezzo": 45, "durataMinuti": 50,  "posaMinuti": 0,  "riordinoMinuti": 10, "operatori": ["sara.bianchi@example.com"] },
+    { "nome": "Massaggio viso e collo",     "categoria": "Benessere",    "prezzo": 25, "durataMinuti": 25,  "posaMinuti": 0,  "riordinoMinuti": 5,  "operatori": "tutti" }
+  ]
+}
