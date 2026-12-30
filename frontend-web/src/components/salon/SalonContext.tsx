@@ -16,7 +16,8 @@ interface SalonContextValue {
 }
 
 const SalonContext = createContext<SalonContextValue | null>(null);
-const STORAGE_KEY = 'beautysalon.backoffice.salonId';
+export const SALON_STORAGE_KEY = 'beautysalon.backoffice.salonId';
+const STORAGE_KEY = SALON_STORAGE_KEY;
 
 export function SalonProvider({ children }: { children: ReactNode }) {
     const { data: session } = useSession();

@@ -146,3 +146,34 @@ export interface OperatorServiceLink {
 export const DAY_NAMES = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'] as const;
 export const ABSENCE_REASONS = ['Ferie', 'Malattia', 'Permesso', 'Altro'] as const;
 export const OPERATOR_ROLES = ['Staff', 'Senior', 'Receptionist', 'Manager'] as const;
+
+// ---- Area Admin globale ----
+export interface AdminSalon {
+    id: string;
+    name: string;
+    address: string;
+    city: string;
+    phoneNumber?: string | null;
+    email?: string | null;
+    isActive: boolean;
+    timeZoneId?: string;
+    operatorsCount: number;
+    servicesCount: number;
+    customersCount: number;
+    managers: { userId: string; email: string; firstName: string; lastName: string; isActive: boolean }[];
+}
+
+export interface AdminUserRole {
+    id: string;
+    roleName: string;
+    salonId?: string | null;
+}
+
+export interface AdminUser {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    isActive: boolean;
+    roles: AdminUserRole[];
+}

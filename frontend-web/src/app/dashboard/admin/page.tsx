@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { isSystemAdmin } from "@/lib/auth-utils";
 import { ShieldCheck } from "lucide-react";
+import AdminPanel from "@/components/admin/AdminPanel";
 
 export default async function AdminDashboardPage() {
     const session = await auth();
@@ -20,6 +21,8 @@ export default async function AdminDashboardPage() {
             <p className="text-sm text-slate-500 mb-6">
                 Gestione globale di tutti i saloni, utenti e ruoli di sistema.
             </p>
+
+            <AdminPanel />
         </div>
     );
 }

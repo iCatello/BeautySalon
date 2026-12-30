@@ -100,6 +100,52 @@ public class SalonsController : ControllerBase
         });
     }
 
+    public record SetActiveRequest(bool IsActive);
+
+    /// <summary>Elenco di TUTTI i saloni (anche disattivati) con numeri e responsabili: area Admin.</summary>
+    [HttpGet("admin/overview")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> AdminOverview(CancellationToken ct)
+    {
+        var salons = await _context.Salons.AsNoTracking()
+            .OrderBy(s => s.Name)
+            .Select(s => new { s.Id, s.Name, s.Address, s.City, s.PhoneNumber, s.Email, s.IsActive, s.TimeZoneId })
+            .ToListAsync(ct);
+
+        var operators = await _context.Operators.AsNoTracking().Where(o => o.IsActive)
+            .GroupBy(o => o.SalonId).Select(g => new { SalonId = g.Key, Count = g.Count() }).ToListAsync(ct);
+        var services = await _context.Services.AsNoTracking().Where(x => x.IsActive)
+            .GroupBy(x => x.SalonId).Select(g => new { SalonId = g.Key, Count = g.Count() }).ToListAsync(ct);
+        var customers = await _context.CustomerSalons.AsNoTracking()
+            .GroupBy(cs => cs.SalonId).Select(g => new { SalonId = g.Key, Count = g.Count() }).ToListAsync(ct);
+        var managers = await _context.UserRoles.AsNoTracking()
+            .Where(ur => ur.Role.Name == RoleNames.SalonAdmin && ur.SalonId != null)
+            .Select(ur => new { SalonId = ur.SalonId!.Value, UserId = ur.UserId, ur.User.Email, ur.User.FirstName, ur.User.LastName, ur.User.IsActive })
+            .ToListAsync(ct);
+
+        return Ok(salons.Select(s => new
+        {
+            s.Id, s.Name, s.Address, s.City, s.PhoneNumber, s.Email, s.IsActive, s.TimeZoneId,
+            OperatorsCount = operators.FirstOrDefault(x => x.SalonId == s.Id)?.Count ?? 0,
+            ServicesCount = services.FirstOrDefault(x => x.SalonId == s.Id)?.Count ?? 0,
+            CustomersCount = customers.FirstOrDefault(x => x.SalonId == s.Id)?.Count ?? 0,
+            Managers = managers.Where(m => m.SalonId == s.Id).Select(m => new { m.UserId, m.Email, m.FirstName, m.LastName, m.IsActive })
+        }));
+    }
+
+    /// <summary>Disattiva o riattiva un salone. Un salone disattivato sparisce dall'elenco pubblico e non riceve prenotazioni; i dati restano.</summary>
+    [HttpPut("{id:guid}/active")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> SetActive(Guid id, [FromBody] SetActiveRequest request, CancellationToken ct)
+    {
+        var salon = await _context.Salons.FirstOrDefaultAsync(s => s.Id == id, ct);
+        if (salon is null) return NotFound();
+
+        salon.IsActive = request.IsActive;
+        await _context.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
     [HttpPost]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> CreateSalon([FromBody] CreateSalonRequest request, CancellationToken ct)

@@ -174,11 +174,61 @@ public class UsersController : ControllerBase
                 u.FirstName,
                 u.LastName,
                 u.IsActive,
-                Roles = u.UserRoles.Select(ur => new { roleName = ur.Role.Name, salonId = ur.SalonId })
+                Roles = u.UserRoles.Select(ur => new { id = ur.Id, roleName = ur.Role.Name, salonId = ur.SalonId })
             })
             .ToListAsync(ct);
 
         return Ok(users);
+    }
+
+    public record SetUserActiveRequest(bool IsActive);
+
+    /// <summary>True se, escludendo l'utente indicato, esiste almeno un altro amministratore attivo.</summary>
+    private Task<bool> AnotherActiveAdminExistsAsync(Guid excludedUserId, CancellationToken ct) =>
+        _context.UserRoles.AnyAsync(ur => ur.Role.Name == RoleNames.Admin && ur.UserId != excludedUserId && ur.User.IsActive, ct);
+
+    /// <summary>Attiva o disattiva un utente. Un utente disattivato non può più usare né sito né app.</summary>
+    [HttpPut("{id:guid}/active")]
+    [Authorize(Policy = AuthPolicies.AdminOnly)]
+    public async Task<IActionResult> SetUserActive(Guid id, [FromBody] SetUserActiveRequest request, CancellationToken ct)
+    {
+        var user = await _context.Users.Include(u => u.UserRoles).ThenInclude(ur => ur.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user is null) return NotFound("Utente non trovato.");
+
+        if (!request.IsActive)
+        {
+            if (id == _currentUser.UserId)
+                return Conflict("Non puoi disattivare il tuo stesso account.");
+
+            if (user.UserRoles.Any(ur => ur.Role.Name == RoleNames.Admin) && !await AnotherActiveAdminExistsAsync(id, ct))
+                return Conflict("Non puoi disattivare l'ultimo amministratore attivo.");
+        }
+
+        user.IsActive = request.IsActive;
+        await _context.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
+    /// <summary>Toglie un ruolo a un utente. Non si può togliere l'ultimo ruolo Admin attivo né il proprio.</summary>
+    [HttpDelete("{id:guid}/roles/{userRoleId:guid}")]
+    [Authorize(Policy = AuthPolicies.AdminOnly)]
+    public async Task<IActionResult> RemoveRole(Guid id, Guid userRoleId, CancellationToken ct)
+    {
+        var userRole = await _context.UserRoles.Include(ur => ur.Role)
+            .FirstOrDefaultAsync(ur => ur.Id == userRoleId && ur.UserId == id, ct);
+        if (userRole is null) return NotFound("Ruolo non trovato per questo utente.");
+
+        if (userRole.Role.Name == RoleNames.Admin)
+        {
+            if (id == _currentUser.UserId)
+                return Conflict("Non puoi toglierti il ruolo di amministratore.");
+            if (!await AnotherActiveAdminExistsAsync(id, ct))
+                return Conflict("Non puoi togliere il ruolo all'ultimo amministratore attivo.");
+        }
+
+        _context.UserRoles.Remove(userRole);
+        await _context.SaveChangesAsync(ct);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/roles")]
